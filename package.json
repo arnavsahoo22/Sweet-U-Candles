@@ -1,0 +1,60 @@
+{
+  "name": "sweet-u-candles",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sweet U Candles storefront and business management platform (FBLA Introduction to Programming 2026-2027).",
+  "scripts": {
+    "setup": "node scripts/ensure-env.mjs && prisma migrate deploy && prisma generate && tsx prisma/seed.ts",
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:reset": "node scripts/reset-demo-db.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "check": "npm run typecheck && npm run lint && npm run test"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/montserrat": "5.3.1",
+    "@fontsource-variable/playfair-display": "5.3.1",
+    "@prisma/client": "6.19.3",
+    "bcryptjs": "3.0.3",
+    "lucide-react": "0.577.0",
+    "next": "15.5.31",
+    "pdf-lib": "1.17.1",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "react-is": "19.1.10",
+    "recharts": "2.15.4",
+    "zod": "3.25.76",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.1",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "^22.15.0",
+    "@types/react": "19.1.17",
+    "@types/react-dom": "19.1.11",
+    "eslint": "^9.30.0",
+    "eslint-config-next": "15.5.31",
+    "prisma": "6.19.3",
+    "tailwindcss": "4.3.5",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.3",
+    "vitest": "3.2.7"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "esbuild@0.28.2": true,
+    "prisma@6.19.3": true
+  }
+}
