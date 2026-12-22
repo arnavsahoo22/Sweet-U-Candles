@@ -37,7 +37,10 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
   const query = q.trim().toLowerCase();
   const href = (patch: Record<string, string | undefined>) => {
     const params = new URLSearchParams({ view, ...(lowOnly ? { filter: "low" } : {}), ...(q ? { q } : {}) });
-    for (const [k, v] of Object.entries(patch)) (v === undefined ? params.delete(k) : params.set(k, v));
+    for (const [k, v] of Object.entries(patch)) {
+      if (v === undefined) params.delete(k);
+      else params.set(k, v);
+    }
     return `/admin/products/inventory?${params}`;
   };
 

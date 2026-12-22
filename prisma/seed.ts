@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 // Sweet U Candles demonstration dataset.
 //
 // EVERYTHING created here is synthetic demonstration data: products, prices, costs, suppliers,
