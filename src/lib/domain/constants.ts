@@ -25,6 +25,10 @@ export const DIMENSION_COLORS: Record<ScentDimension, string> = {
 export const FAMILIES = ["FLORAL", "WOODY", "SWEET", "FRESH", "CITRUS", "EARTHY"] as const;
 export type Family = (typeof FAMILIES)[number];
 
+export function dimensionToFamily(dimension: ScentDimension): Family {
+  return dimension.toUpperCase() as Family;
+}
+
 export function familyToDimension(family: string): ScentDimension {
   return family.toLowerCase() as ScentDimension;
 }
