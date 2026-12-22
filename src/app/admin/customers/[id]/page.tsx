@@ -40,7 +40,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
         ]}
       />
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
         <div className="min-w-0 space-y-6">
           <Panel title="Orders" description={user.orders.length ? `${user.orders.length} ${user.orders.length === 1 ? "order" : "orders"} in total` : undefined} bodyClassName="">
             {user.orders.length === 0 ? (

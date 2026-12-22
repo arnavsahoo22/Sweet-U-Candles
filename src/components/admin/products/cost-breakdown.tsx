@@ -157,7 +157,7 @@ export function CostBreakdownClient({
         </div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <Panel title="Exploded view" description="Select a part to see its materials. Labels show cost per candle and share of material cost." actions={
           <label className="flex items-center gap-2 text-xs text-ink-muted">
             Assembled

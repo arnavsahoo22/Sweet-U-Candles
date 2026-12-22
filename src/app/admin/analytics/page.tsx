@@ -64,7 +64,7 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
         <TrendChart data={series} kind={metric.kind} title={`${metric.label} over time`} valueLabel={metric.label} height={300} />
       </Panel>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
         <Panel title="Product performance" description="Item revenue before order-level discounts; cost uses each order's recorded snapshot." bodyClassName="p-0">
           <Table caption="Product performance">
             <thead className="border-b border-line bg-canvas"><tr><th className={th}>Product</th><th className={`${th} text-right`}>Units</th><th className={`${th} text-right`}>Orders</th><th className={`${th} text-right`}>Revenue</th><th className={`${th} text-right`}>Cost</th><th className={`${th} text-right`}>Profit</th><th className={`${th} text-right`}>Margin</th></tr></thead>

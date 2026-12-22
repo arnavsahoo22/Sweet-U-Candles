@@ -86,7 +86,7 @@ export function SettingsForm({ initial, materials }: { initial: SettingsFormValu
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[200px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[200px_minmax(0,1fr)]">
       <nav aria-label="Settings sections" className="hidden lg:block">
         <ul className="sticky top-24 space-y-0.5 text-sm">
           {SECTIONS.map((s) => (

@@ -118,9 +118,9 @@ async function MaterialsTable({ lowOnly, query }: { lowOnly: boolean; query: str
             <td className={td}><span className="font-medium">{m.name}</span><span className="block text-xs text-ink-subtle">{m.sku}</span></td>
             <td className={`${td} text-ink-muted`}>{m.category.charAt(0) + m.category.slice(1).toLowerCase()}</td>
             <td className={`${td} text-ink-muted`}>{m.supplier.name}<span className="block text-xs text-ink-subtle">{m.leadTimeDays ?? m.supplier.leadTimeDays}-day lead time</span></td>
-            <td className={`${td} tabular text-right text-ink-muted`}>{formatMicros(m.unitCostMicros)}/{m.unit}</td>
-            <td className={`${td} tabular text-right font-semibold`}>{formatQuantity(m.quantityOnHand, m.unit)}</td>
-            <td className={`${td} tabular text-right text-ink-muted`}>{formatQuantity(m.lowStockThreshold, m.unit)}</td>
+            <td className={`${td} tabular whitespace-nowrap text-right text-ink-muted`}>{formatMicros(m.unitCostMicros)}/{m.unit}</td>
+            <td className={`${td} tabular whitespace-nowrap text-right font-semibold`}>{formatQuantity(m.quantityOnHand, m.unit)}</td>
+            <td className={`${td} tabular whitespace-nowrap text-right text-ink-muted`}>{formatQuantity(m.lowStockThreshold, m.unit)}</td>
             <td className={td}><LevelTag available={m.quantityOnHand} threshold={m.lowStockThreshold} /></td>
             <td className={`${td} text-right`}><AdjustStockButton target="MATERIAL" id={m.id} name={m.name} unit={m.unit} onHand={m.quantityOnHand} /></td>
           </tr>

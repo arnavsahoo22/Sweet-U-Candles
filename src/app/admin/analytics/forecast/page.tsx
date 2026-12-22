@@ -58,7 +58,7 @@ export default async function ForecastPage({ searchParams }: { searchParams: Pro
       />
 
       {selected && (
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
           <Panel
             title={selected.name}
             description={`Last ${Math.min(HISTORY_WEEKS_SHOWN, selected.forecast.history.values.length)} complete weeks and the ${data.horizonWeeks}-week forecast`}

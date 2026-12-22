@@ -42,11 +42,11 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           <div className="border-b border-line px-5 py-4"><TrendChart data={report.chart.map((c) => ({ label: c.label, fullLabel: c.label, value: c.value }))} kind="money" title="Net sales by period" valueLabel="Net sales" height={220} /></div>
         )}
         <Table caption={report.title}>
-          <thead className="border-b border-line bg-canvas"><tr>{report.columns.map((c) => <th key={c.key} className={`${th} ${c.format === "text" || c.format === "date" ? "" : "text-right"}`}>{c.label}</th>)}</tr></thead>
+          <thead className="border-b border-line bg-canvas"><tr>{report.columns.map((c) => <th key={c.key} className={`${th.replace("px-4", "px-3")} ${c.format === "text" || c.format === "date" ? "" : "text-right"}`}>{c.label}</th>)}</tr></thead>
           <tbody>
             {report.rows.slice(0, PREVIEW_ROWS).map((r, i) => (
               <tr key={i} className="border-b border-line last:border-0">
-                {report.columns.map((c) => <td key={c.key} className={`${td} ${c.format === "text" || c.format === "date" ? "" : "tabular text-right"} ${c.key === report.columns[0].key ? "font-medium" : ""}`}>{formatCell(r[c.key] ?? null, c.format)}</td>)}
+                {report.columns.map((c) => <td key={c.key} className={`${td.replace("px-4", "px-3")} ${c.format === "text" || c.format === "date" ? "" : "tabular text-right"} ${c.key === report.columns[0].key ? "font-medium" : ""}`}>{formatCell(r[c.key] ?? null, c.format)}</td>)}
               </tr>
             ))}
             {report.rows.length === 0 && <tr><td colSpan={report.columns.length} className="px-4 py-8 text-center text-sm text-ink-muted">No data for these settings.</td></tr>}

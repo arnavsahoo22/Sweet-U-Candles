@@ -80,18 +80,17 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           <EmptyState title="No orders found">Try another filter or search.</EmptyState>
         ) : (
           <Table caption="Orders">
-            <thead className="border-b border-line bg-canvas"><tr><th className={th}>Order</th><th className={th}>Placed</th><th className={th}>Customer</th><th className={th}>Items</th><th className={th}>Fulfillment</th><th className={th}>Status</th><th className={`${th} text-right`}>Total</th></tr></thead>
+            <thead className="border-b border-line bg-canvas"><tr><th className={th}>Order</th><th className={th}>Placed</th><th className={th}>Customer</th><th className={th}>Items</th><th className={th}>Status</th><th className={`${th} text-right`}>Total</th></tr></thead>
             <tbody>
               {orders.map((o) => {
                 const units = o.items.reduce((s, i) => s + i.quantity, 0);
                 const custom = o.items.some((i) => i.kind === "CUSTOM");
                 return (
                   <tr key={o.id} className="border-b border-line last:border-0 hover:bg-canvas">
-                    <td className={td}><Link href={`/admin/orders/${o.id}`} className="font-semibold text-plum hover:underline" data-testid="admin-order-link">{o.number}</Link></td>
+                    <td className={`${td} whitespace-nowrap`}><Link href={`/admin/orders/${o.id}`} className="font-semibold text-plum hover:underline" data-testid="admin-order-link">{o.number}</Link></td>
                     <td className={`${td} whitespace-nowrap text-ink-muted`}>{formatDateTime(o.placedAt)}</td>
                     <td className={td}>{o.customerName}<span className="block text-xs text-ink-subtle">{o.userId ? o.email : `Guest · ${o.email}`}</span></td>
-                    <td className={`${td} text-ink-muted`}>{units} {units === 1 ? "candle" : "candles"}{custom && <span className="ml-1.5 rounded bg-lilac px-1.5 py-0.5 text-[11px] font-semibold text-plum">Custom</span>}</td>
-                    <td className={`${td} text-ink-muted`}>{o.fulfillmentMethod === "PICKUP" ? "Pickup" : "Delivery"}</td>
+                    <td className={`${td} whitespace-nowrap text-ink-muted`}>{units} {units === 1 ? "candle" : "candles"}{custom && <span className="ml-1.5 rounded bg-lilac px-1.5 py-0.5 text-[11px] font-semibold text-plum">Custom</span>}<span className="block text-xs text-ink-subtle">{o.fulfillmentMethod === "PICKUP" ? "Pickup" : "Delivery"}</span></td>
                     <td className={td}><OrderStatusTag status={o.status} />{o.refundedCents > 0 && o.status !== "CANCELLED" && <span className="ml-1.5 text-xs text-ink-subtle">refund</span>}</td>
                     <td className={`${td} tabular text-right font-medium`}>{formatCents(o.totalCents)}</td>
                   </tr>

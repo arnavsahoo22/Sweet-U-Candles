@@ -99,7 +99,7 @@ export function CrmBuilder({ products, customers, promotions, initialProductId }
     });
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(360px,1fr)]">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(360px,1fr)]">
       <div className="min-w-0 space-y-6">
         <Panel title="Audience" description="Match each customer's saved ScentDNA against the candle's fragrance profile.">
           <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">

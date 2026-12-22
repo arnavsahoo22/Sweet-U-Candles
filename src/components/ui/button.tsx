@@ -51,8 +51,18 @@ export function ButtonLink({
   children,
   ...props
 }: { href: string; variant?: Variant; size?: Size; className?: string; children: React.ReactNode } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
+  const classes = cn(base, variants[variant], sizes[size], className);
+  // Files (PDFs, CSV exports) are served by API routes: a plain link downloads them directly,
+  // whereas next/link would try to prefetch them as pages in the background.
+  if (href.startsWith("/api/")) {
+    return (
+      <a href={href} className={classes} {...props}>
+        {children}
+      </a>
+    );
+  }
   return (
-    <Link href={href} className={cn(base, variants[variant], sizes[size], className)} {...props}>
+    <Link href={href} className={classes} {...props}>
       {children}
     </Link>
   );

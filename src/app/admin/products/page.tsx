@@ -96,7 +96,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                         </span>
                         <span className="min-w-0">
                           <span className="block font-semibold text-charcoal group-hover:text-amethyst group-hover:underline">{p.name}</span>
-                          <span className="block max-w-xs truncate text-xs text-ink-muted">{p.tagline}</span>
+                          <span className="block max-w-56 truncate text-xs text-ink-muted">{p.tagline}</span>
                         </span>
                       </Link>
                     </td>

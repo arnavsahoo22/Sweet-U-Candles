@@ -201,7 +201,7 @@ export function ProductEditor({ product, materials, defaultThreshold }: { produc
   const err = (key: string) => errors[key] ?? errors[`product.${key}`];
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0 space-y-6">
         <Panel title="Basics">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -262,7 +262,7 @@ export function ProductEditor({ product, materials, defaultThreshold }: { produc
                     <Button size="sm" variant="ghost" onClick={() => setVariants((vs) => vs.filter((x) => x.key !== v.key))} aria-label={`Remove size ${v.label || index + 1}`}><Trash2 className="size-4" aria-hidden /> Remove size</Button>
                   </div>
                 </div>
-                <div className="overflow-x-auto p-4">
+                <div className="relative overflow-x-auto p-4">
                   <table className="w-full min-w-[560px] text-sm">
                     <thead><tr className="text-left text-xs text-ink-muted"><th className="pb-2 font-semibold">Part</th><th className="pb-2 font-semibold">Material</th><th className="pb-2 font-semibold">Quantity</th><th className="pb-2 font-semibold">Unit</th><th className="pb-2" /></tr></thead>
                     <tbody>

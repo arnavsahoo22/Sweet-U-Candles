@@ -122,6 +122,11 @@ p {
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+  /* Fieldsets otherwise refuse to shrink below their content (wide tables then overflow on phones). */
+  fieldset {
+    min-inline-size: 0;
+  }
+
   /* Native select with the brand chevron */
   .select-control {
     appearance: none;

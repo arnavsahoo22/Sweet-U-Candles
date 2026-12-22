@@ -100,7 +100,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                 <th className={th}>Last order</th>
                 <th className={th}>ScentDNA</th>
                 <th className={th}>Marketing</th>
-                <th className={th}>Joined</th>
+                <th className={`${th} hidden 2xl:table-cell`}>Joined</th>
               </tr>
             </thead>
             <tbody>
@@ -117,7 +117,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                     <td className={`${td} whitespace-nowrap text-ink-muted`}>{c.summary.lastOrderAt ? <span title={formatDate(c.summary.lastOrderAt)}>{timeAgo(c.summary.lastOrderAt, now)}</span> : "No orders yet"}</td>
                     <td className={td}>
                       {c.profile ? (
-                        <div className="w-36">
+                        <div className="w-28">
                           <ProfileBar profile={c.profile} height={6} />
                           <span className="mt-1 block text-xs text-ink-muted">{top.map((d) => DIMENSION_LABELS[d.dimension]).join(" · ")}</span>
                         </div>
@@ -126,7 +126,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                       )}
                     </td>
                     <td className={td}><StatusTag tone={CONSENT_TONE[c.consent]}>{CONSENT_LABELS[c.consent]}</StatusTag></td>
-                    <td className={`${td} whitespace-nowrap text-ink-muted`}>{formatDate(c.createdAt)}</td>
+                    <td className={`${td} hidden whitespace-nowrap text-ink-muted 2xl:table-cell`}>{formatDate(c.createdAt)}</td>
                   </tr>
                 );
               })}

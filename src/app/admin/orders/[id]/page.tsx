@@ -36,7 +36,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
       />
       <OrderOverview order={order} freeDeliveryThresholdCents={settings.freeDeliveryThresholdCents} />
 
-      <div className="mt-10 grid gap-6 lg:grid-cols-3">
+      <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Panel title="Profitability" description="Cost snapshot recorded when the order was placed">
           <dl className="tabular space-y-2 text-sm">
             <div className="flex justify-between"><dt className="text-ink-muted">Net sales</dt><dd>{formatCents(netSales)}</dd></div>

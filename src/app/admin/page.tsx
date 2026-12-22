@@ -67,7 +67,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         ]}
       />
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
         <Panel title="Net sales" description={`By ${granularity} · ${formatCents(m.netSalesCents)} total`} actions={<Link href="/admin/analytics" className="text-xs font-semibold text-amethyst hover:underline">Sales analytics</Link>}>
           <TrendChart data={series} kind="money" title="Net sales over time" valueLabel="Net sales" />
         </Panel>
@@ -103,7 +103,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         </Panel>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <Panel title="Recent orders" className="xl:col-span-2" bodyClassName="p-0" actions={<Link href="/admin/orders" className="text-xs font-semibold text-amethyst hover:underline">All orders</Link>}>
           <Table caption="Recent orders">
             <thead className="border-b border-line bg-canvas"><tr><th className={th}>Order</th><th className={th}>Customer</th><th className={th}>Placed</th><th className={th}>Status</th><th className={`${th} text-right`}>Total</th></tr></thead>
@@ -125,7 +125,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         </Panel>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <Panel title="Restock forecast" description={`Products to reorder within 7 days (4-week forecast, ${forecasts.settings.productionLeadDays}-day production lead time)`} bodyClassName="p-0" actions={<Link href="/admin/analytics/forecast" className="text-xs font-semibold text-amethyst hover:underline">Forecasting</Link>}>
           {reorderSoon.length === 0 ? (
             <p className="px-5 py-6 text-sm text-ink-muted">No products need restocking this week.</p>
