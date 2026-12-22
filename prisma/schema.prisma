@@ -285,6 +285,7 @@ model Cart {
   userId      String?    @unique
   budgetCents Int?
   promoCode   String?
+  fulfillment String     @default("PICKUP") // used to estimate fees for budget mode before checkout
   updatedAt   DateTime   @updatedAt
   createdAt   DateTime   @default(now())
   user        User?      @relation(fields: [userId], references: [id], onDelete: Cascade)

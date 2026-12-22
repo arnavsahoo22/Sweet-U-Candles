@@ -1,0 +1,242 @@
+@import "tailwindcss";
+
+/*
+  Sweet U Candles design tokens (from docs/reference/brand-board.png)
+  Ivory #FAF7F2 · Lilac Mist #EADDE8 · Mauve #BD8FAF · Amethyst #78506F · Charcoal #2B2230 · Warm Amber #C79A63
+  Extra tones are derived from the same hues for text contrast and depth.
+*/
+@theme {
+  --color-ivory: #faf7f2;
+  --color-ivory-deep: #f3ede4;
+  --color-lilac: #eadde8;
+  --color-lilac-soft: #f4edf3;
+  --color-mauve: #bd8faf;
+  --color-amethyst: #78506f;
+  --color-amethyst-dark: #63405b;
+  --color-plum: #3f2639;
+  --color-plum-deep: #2e1b2a;
+  --color-charcoal: #2b2230;
+  --color-ink-muted: #5c5160;
+  --color-ink-subtle: #6e6372;
+  --color-amber: #c79a63;
+  --color-amber-dark: #8a6232;
+  --color-line: #e6dde3;
+  --color-line-strong: #d6c8d2;
+
+  --color-success: #3f7a55;
+  --color-success-soft: #e7f2ea;
+  --color-warning: #94600f;
+  --color-warning-soft: #fbf0dc;
+  --color-danger: #a23b3b;
+  --color-danger-soft: #f8e6e4;
+  --color-info: #3e6a8a;
+  --color-info-soft: #e5eef5;
+
+  /* Admin surfaces: near-white tinted toward the amethyst hue */
+  --color-surface: #ffffff;
+  --color-canvas: #faf8fa;
+  --color-panel: #f4eff3;
+
+  --font-display: "Playfair Display Variable", "Playfair Display", Georgia, serif;
+  --font-sans: "Montserrat Variable", "Montserrat", system-ui, sans-serif;
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --shadow-soft: 0 1px 2px rgb(43 34 48 / 0.04), 0 8px 24px -12px rgb(43 34 48 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(43 34 48 / 0.05), 0 18px 40px -18px rgb(63 38 57 / 0.28);
+}
+
+/* Semantic z-index scale */
+:root {
+  --z-sticky: 20;
+  --z-dropdown: 30;
+  --z-overlay: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+  color-scheme: light;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-charcoal);
+  background: var(--color-ivory);
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-amethyst);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--color-lilac);
+  color: var(--color-plum);
+}
+
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+  }
+  .display-xl {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(2.6rem, 1.6rem + 3.6vw, 5rem);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+  }
+  .display-lg {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(2.1rem, 1.5rem + 2.2vw, 3.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+  }
+  .display-md {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.6rem, 1.3rem + 1.1vw, 2.3rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .lede {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--color-ink-muted);
+    max-width: 62ch;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Range input styled to the brand */
+  .range {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 1.75rem;
+    background: transparent;
+    cursor: pointer;
+    width: 100%;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--range-color, var(--color-amethyst)) var(--range-pct, 50%), var(--color-line-strong) var(--range-pct, 50%));
+  }
+  .range::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-line-strong);
+  }
+  .range::-moz-range-progress {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--range-color, var(--color-amethyst));
+  }
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -7px;
+    border-radius: 999px;
+    background: #fff;
+    border: 2px solid var(--range-color, var(--color-amethyst));
+    box-shadow: 0 1px 3px rgb(43 34 48 / 0.25);
+    transition: transform 150ms var(--ease-out-quart);
+  }
+  .range::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: #fff;
+    border: 2px solid var(--range-color, var(--color-amethyst));
+  }
+  .range:active::-webkit-slider-thumb {
+    transform: scale(1.15);
+  }
+  .range:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+/* Candle flame flicker; disabled for reduced motion */
+@keyframes flicker {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  25% { transform: scale(0.97, 1.04) rotate(-1.5deg); }
+  50% { transform: scale(1.02, 0.97) rotate(1deg); }
+  75% { transform: scale(0.98, 1.03) rotate(-0.5deg); }
+}
+@keyframes glow {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.75; }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+.flame {
+  transform-origin: 50% 90%;
+  transform-box: fill-box;
+  animation: flicker 2.6s ease-in-out infinite;
+}
+.flame-glow {
+  animation: glow 3.2s ease-in-out infinite;
+}
+.rise-in {
+  animation: rise-in 700ms var(--ease-out-expo) both;
+}
+.fade-in {
+  animation: fade-in 400ms var(--ease-out-quart) both;
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--color-panel) 25%, #fbf8fa 50%, var(--color-panel) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .flame, .flame-glow { animation: none; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
