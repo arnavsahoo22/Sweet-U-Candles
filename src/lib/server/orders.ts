@@ -257,6 +257,10 @@ export async function modifyOrder(
     const order = await tx.order.findUnique({ where: { id: orderId } });
     if (!order || order.userId !== userId) throw new OrderError("Order not found.");
     if (!customerCanModify(order.status)) throw new OrderError("This order is already being prepared and can no longer be changed online.");
+    if (changes.fulfillmentMethod !== order.fulfillmentMethod) {
+      if (changes.fulfillmentMethod === "PICKUP" && !settings.pickupEnabled) throw new OrderError("Pickup is not available right now.");
+      if (changes.fulfillmentMethod === "DELIVERY" && !settings.deliveryEnabled) throw new OrderError("Delivery is not available right now.");
+    }
     const taxable = order.subtotalCents - order.discountCents;
     const deliveryFeeCents = changes.fulfillmentMethod === "DELIVERY" && taxable < settings.freeDeliveryThresholdCents ? settings.deliveryFeeCents : 0;
     const taxCents = applyBps(taxable, settings.taxRateBps);

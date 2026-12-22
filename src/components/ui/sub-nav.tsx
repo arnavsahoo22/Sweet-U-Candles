@@ -5,12 +5,13 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 
 /** Secondary navigation inside a page (tabs that are real links, so they work without JS). */
-export function SubNav({ items, className }: { items: { href: string; label: string; exact?: boolean }[]; className?: string }) {
+export function SubNav({ items, className }: { items: { href: string; label: string; exact?: boolean; exclude?: string[] }[]; className?: string }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Section" className={cn("flex gap-1 border-b border-line", className)}>
       {items.map((item) => {
-        const active = item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const excluded = item.exclude?.some((p) => pathname === p || pathname.startsWith(`${p}/`)) ?? false;
+        const active = !excluded && (item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`));
         return (
           <Link
             key={item.href}

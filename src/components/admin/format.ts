@@ -26,3 +26,14 @@ export function relativeDays(date: Date | null, now = new Date()): string {
   if (days === 1) return "Tomorrow";
   return `In ${days} days`;
 }
+
+/** "Today", "Yesterday", "12 days ago", "3 months ago". */
+export function timeAgo(date: Date | null, now = new Date()): string {
+  if (!date) return "—";
+  const days = Math.floor((now.getTime() - date.getTime()) / 86_400_000);
+  if (days <= 0) return "Today";
+  if (days === 1) return "Yesterday";
+  if (days < 45) return `${days} days ago`;
+  const months = Math.round(days / 30.4);
+  return `${months} ${months === 1 ? "month" : "months"} ago`;
+}

@@ -1,6 +1,7 @@
 // Developer QA helper:
 //   node scripts/screenshot.mjs <url> <out.png> [width] [height] [full|viewport] [scrollY]
 // Set SHOT_AS=customer or SHOT_AS=admin to sign in with the seeded demo account first.
+// Set SHOT_CLICK to click buttons before capturing (see below).
 import { chromium } from "@playwright/test";
 
 const DEMO = {
@@ -26,6 +27,11 @@ await page.goto(url, { waitUntil: "networkidle" });
 if (Number(scrollY)) {
   await page.evaluate((y) => window.scrollTo(0, y), Number(scrollY));
   await page.waitForTimeout(700);
+}
+// SHOT_CLICK="Button name|Other button" clicks buttons (by accessible name) before the capture.
+for (const name of (process.env.SHOT_CLICK ?? "").split("|").filter(Boolean)) {
+  await page.getByRole("button", { name, exact: false }).first().click();
+  await page.waitForTimeout(400);
 }
 await page.waitForTimeout(500);
 await page.screenshot({ path: out, fullPage: mode === "full" });

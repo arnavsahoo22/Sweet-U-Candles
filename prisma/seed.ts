@@ -334,13 +334,13 @@ async function main() {
   }
 
   // Customers -----------------------------------------------------------------------------------
-  interface SeedCustomer { id: string; name: string; email: string; phone: string; profile: ScentProfile | null; address: { addressLine1: string; city: string; state: string; postalCode: string } }
+  interface SeedCustomer { id: string; name: string; email: string; phone: string; profile: ScentProfile | null; address: { addressLine1: string; city: string; state: string; postalCode: string }; joinedAt: Date; loyalty: number }
   const customers: SeedCustomer[] = [];
   const personaKeys = Object.keys(PERSONAS);
   const streets = ["Maple Ave", "Willow Ln", "Harbor St", "Orchard Rd", "Linden Ct", "Birch Way", "Juniper Dr", "Elm St"];
   const cities = [["Riverton", "GA"], ["Fairview", "GA"], ["Brookside", "GA"], ["Lakemont", "GA"]];
 
-  async function createCustomer(i: number, opts: { email?: string; name?: string; hash?: string; persona?: string; consent?: boolean; unsubscribed?: boolean; withProfile?: boolean }) {
+  async function createCustomer(i: number, opts: { email?: string; name?: string; hash?: string; persona?: string; consent?: boolean; unsubscribed?: boolean; withProfile?: boolean; joinedDaysAgo?: number; loyalty?: number }) {
     const first = FIRST_NAMES[i % FIRST_NAMES.length];
     const last = LAST_NAMES[(i * 7) % LAST_NAMES.length];
     const name = opts.name ?? `${first} ${last}`;
@@ -351,7 +351,11 @@ async function main() {
     const persona = opts.persona ?? personaKeys[i % personaKeys.length];
     const withProfile = opts.withProfile ?? random() < 0.78;
     const consent = opts.consent ?? (withProfile ? random() < 0.7 : random() < 0.3);
-    const createdAt = new Date(now.getTime() - randInt(40, 230) * DAY);
+    // Most customers joined over the past eight months; a handful signed up in the last few weeks.
+    const joinedDaysAgo = opts.joinedDaysAgo ?? (i % 8 === 3 ? randInt(2, 26) : randInt(30, 240));
+    const createdAt = new Date(now.getTime() - joinedDaysAgo * DAY - randInt(0, 20) * 3_600_000);
+    // How often they come back: occasional, regular or devoted.
+    const loyalty = opts.loyalty ?? weightedPick([0.25, 1, 2.6], [0.35, 0.45, 0.2]);
     const user = await prisma.user.create({
       data: { email, name, phone, passwordHash: opts.hash ?? customerHash, roleId: customerRole.id, isDemo: true, createdAt },
     });
@@ -373,12 +377,12 @@ async function main() {
         unsubscribedAt: opts.unsubscribed ? new Date(now.getTime() - randInt(3, 30) * DAY) : null, ...address,
       },
     });
-    const customer = { id: user.id, name, email, phone, profile, address };
+    const customer = { id: user.id, name, email, phone, profile, address, joinedAt: createdAt, loyalty };
     customers.push(customer);
     return customer;
   }
 
-  const demoCustomer = await createCustomer(0, { email: "customer.demo@example.com", name: "Maya Ellison (demo)", persona: "floral", consent: true, withProfile: true });
+  const demoCustomer = await createCustomer(0, { email: "customer.demo@example.com", name: "Maya Ellison (demo)", persona: "floral", consent: true, withProfile: true, joinedDaysAgo: 205, loyalty: 1.4 });
   for (let i = 1; i < 46; i++) await createCustomer(i, { unsubscribed: i % 15 === 0 });
 
   // Promotions --------------------------------------------------------------------------------
@@ -437,8 +441,10 @@ async function main() {
       const placedAt = new Date(weekStart.getTime() + random() * 7 * DAY);
       if (placedAt > now) continue;
       const ageDays = (now.getTime() - placedAt.getTime()) / DAY;
-      const isGuest = random() < 0.18;
-      const customer = isGuest ? null : pick(customers);
+      // Only people who had already signed up can order from their account; busier customers order more often.
+      const joined = customers.filter((c) => c.joinedAt < placedAt);
+      const isGuest = random() < 0.18 || joined.length === 0;
+      const customer = isGuest ? null : weightedPick(joined, joined.map((c) => c.loyalty));
       const guestIndex = randInt(1, 999);
       const contact = customer
         ? { name: customer.name, email: customer.email, phone: customer.phone, address: customer.address }

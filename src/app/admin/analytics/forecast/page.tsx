@@ -65,7 +65,7 @@ export default async function ForecastPage({ searchParams }: { searchParams: Pro
             actions={
               <form className="flex items-center gap-2">
                 <label htmlFor="fc-product" className="sr-only">Product</label>
-                <select id="fc-product" name="product" defaultValue={selected.productId} className="h-9 rounded-full border border-line-strong bg-surface px-3 text-sm">
+                <select id="fc-product" name="product" defaultValue={selected.productId} className="select-control h-9 rounded-full border border-line-strong bg-surface pl-3.5 pr-9 text-sm focus:border-amethyst focus:outline-none">
                   {rows.map((r) => <option key={r.productId} value={r.productId}>{r.name}</option>)}
                 </select>
                 <button type="submit" className="h-9 rounded-full bg-amethyst px-4 text-sm font-semibold text-white hover:bg-amethyst-dark">Show</button>
