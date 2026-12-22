@@ -145,9 +145,9 @@ export function ForecastChart({ data, todayLabel, height = 280, showBacktest = f
               <YAxis tickLine={false} axisLine={false} tick={{ fill: AXIS_TEXT, fontSize: 11 }} width={36} allowDecimals={false} />
               <Tooltip content={<ChartTooltip format={fmt} />} cursor={{ stroke: "#BD8FAF", strokeWidth: 1 }} />
               <ReferenceLine x={todayLabel} stroke={AXIS_TEXT} strokeDasharray="6 4" strokeWidth={1.5} label={{ value: "This week", position: "insideTopRight", fill: AXIS_TEXT, fontSize: 11 }} />
-              <Line type="monotone" dataKey="actual" name="Actual" stroke={SERIES} strokeWidth={2} dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: "#fff" }} connectNulls={false} isAnimationActive={false} />
-              {showBacktest && <Line type="monotone" dataKey="backtest" name="Backtest" stroke="#8A6232" strokeWidth={1.5} strokeDasharray="2 3" dot={false} isAnimationActive={false} />}
-              <Line type="monotone" dataKey="forecast" name="Forecast" stroke={SERIES} strokeWidth={2} strokeDasharray="6 5" dot={{ r: 3, fill: SERIES, stroke: "#fff", strokeWidth: 2 }} isAnimationActive={false} />
+              <Line type="linear" dataKey="actual" name="Actual" stroke={SERIES} strokeWidth={2} dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: "#fff" }} connectNulls={false} isAnimationActive={false} />
+              {showBacktest && <Line type="linear" dataKey="backtest" name="Backtest" stroke="#8A6232" strokeWidth={1.5} strokeDasharray="2 3" dot={false} isAnimationActive={false} />}
+              <Line type="linear" dataKey="forecast" name="Forecast" stroke={SERIES} strokeWidth={2} strokeDasharray="6 5" dot={{ r: 3, fill: SERIES, stroke: "#fff", strokeWidth: 2 }} isAnimationActive={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>
