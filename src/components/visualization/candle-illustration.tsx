@@ -31,9 +31,10 @@ export function CandleIllustration({ presetKey, vessel = "classic", name, lit = 
   // Label wraps around the cylinder: its center moves with sin(rotation) and it narrows with cos.
   const facing = Math.cos(rotation);
   const labelW = g.w * 0.72;
-  const labelCenter = cx + Math.sin(rotation) * (g.w * 0.36);
-  const labelScale = Math.max(0, facing);
-  const highlightX = g.x + 10 + ((Math.sin(rotation + 0.6) + 1) / 2) * (g.w * 0.18);
+  const round = (n: number) => Math.round(n * 100) / 100; // identical markup on server and client
+  const labelCenter = round(cx + Math.sin(rotation) * (g.w * 0.36));
+  const labelScale = round(Math.max(0, facing));
+  const highlightX = round(g.x + 10 + ((Math.sin(rotation + 0.6) + 1) / 2) * (g.w * 0.18));
   const waxY = g.top + 6;
   const fontSize = name && name.length > 14 ? 11 : 13;
   return (

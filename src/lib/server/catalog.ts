@@ -117,6 +117,9 @@ export interface LabIngredient {
   minPct: number;
   maxPct: number;
   stockMaxPct: number;
+  /** Oil on hand expressed as "percentage points of one candle" (uncapped): a blend using
+   *  p% of this ingredient can be made floor(stockPctUnits / p) times. */
+  stockPctUnits: number;
   inStock: boolean;
 }
 
@@ -129,6 +132,8 @@ export const getLabIngredients = cache(async (): Promise<LabIngredient[]> => {
   return ingredients.map((ingredient) => {
     const profile = profileFromRecord(ingredient.profile);
     const stockMaxPct = stockLimitedMaxPct(ingredient.material.quantityOnHand, { waxGrams: settings.customWaxGrams, fragranceLoadBps: settings.customFragranceLoadBps });
+    const gramsPerCandle = (settings.customWaxGrams * settings.customFragranceLoadBps) / 10_000;
+    const stockPctUnits = gramsPerCandle > 0 ? Math.max(0, Math.floor((ingredient.material.quantityOnHand / gramsPerCandle) * 100)) : 100_000;
     return {
       id: ingredient.id,
       key: ingredient.key,
@@ -141,6 +146,7 @@ export const getLabIngredients = cache(async (): Promise<LabIngredient[]> => {
       minPct: ingredient.minPct,
       maxPct: ingredient.maxPct,
       stockMaxPct,
+      stockPctUnits,
       inStock: stockMaxPct >= ingredient.minPct,
     };
   });

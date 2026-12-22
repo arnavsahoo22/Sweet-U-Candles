@@ -21,7 +21,7 @@ export function Logo({ className, tone = "plum", compact = false }: { className?
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <LogoMark className="size-9 shrink-0" tone={tone} />
       {!compact && (
-        <span className="flex flex-col leading-none">
+        <span className="flex shrink-0 flex-col whitespace-nowrap leading-none">
           <span className={cn("font-display text-[1.2rem] font-medium tracking-[0.04em]", ink)}>SWEET U</span>
           <span className={cn("mt-1 flex items-center gap-1.5 text-[0.52rem] font-medium tracking-[0.42em]", tone === "ivory" ? "text-ivory/80" : "text-charcoal")}>
             <span className="h-px w-2.5 bg-amber" aria-hidden />

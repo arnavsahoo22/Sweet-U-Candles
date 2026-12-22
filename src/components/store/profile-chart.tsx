@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
  * Fragrance distribution as a petal (radial) diagram: six petals, one per family, each petal's
  * length proportional to that family's share. Includes an accessible table fallback.
  */
-export function ProfilePetals({ profile, className, tone = "light", compareTo }: { profile: ScentProfile; className?: string; tone?: "light" | "dark"; compareTo?: ScentProfile | null }) {
+export function ProfilePetals({ profile, className, tone = "light", compareTo, labels = true }: { profile: ScentProfile; className?: string; tone?: "light" | "dark"; compareTo?: ScentProfile | null; labels?: boolean }) {
   const pct = profileToPercentages(profile);
   const max = Math.max(...SCENT_DIMENSIONS.map((d) => pct[d]), 1);
   const cx = 160;
@@ -18,7 +18,9 @@ export function ProfilePetals({ profile, className, tone = "light", compareTo }:
     const tip = { x: cx + Math.cos(angle) * length, y: cy + Math.sin(angle) * length };
     const c1 = { x: cx + Math.cos(angle - width) * length * 0.62, y: cy + Math.sin(angle - width) * length * 0.62 };
     const c2 = { x: cx + Math.cos(angle + width) * length * 0.62, y: cy + Math.sin(angle + width) * length * 0.62 };
-    return `M${cx} ${cy} Q${c1.x} ${c1.y} ${tip.x} ${tip.y} Q${c2.x} ${c2.y} ${cx} ${cy} Z`;
+    // Rounded so server and browser produce identical markup (trig results can differ in the last digit).
+    const r = (n: number) => Math.round(n * 100) / 100;
+    return `M${cx} ${cy} Q${r(c1.x)} ${r(c1.y)} ${r(tip.x)} ${r(tip.y)} Q${r(c2.x)} ${r(c2.y)} ${cx} ${cy} Z`;
   };
   const comparePct = compareTo ? profileToPercentages(compareTo) : null;
   const ink = tone === "dark" ? "#FAF7F2" : "#2B2230";
@@ -34,10 +36,10 @@ export function ProfilePetals({ profile, className, tone = "light", compareTo }:
         {comparePct &&
           SCENT_DIMENSIONS.map((d, i) => <path key={`c-${d}`} d={petal(comparePct[d], i, max)} fill="none" stroke={ink} strokeOpacity="0.55" strokeDasharray="3 3" />)}
         <circle cx={cx} cy={cy} r="6" fill={tone === "dark" ? "#C79A63" : "#78506F"} />
-        {SCENT_DIMENSIONS.map((d, i) => {
+        {labels && SCENT_DIMENSIONS.map((d, i) => {
           const angle = (i / SCENT_DIMENSIONS.length) * Math.PI * 2 - Math.PI / 2;
-          const x = cx + Math.cos(angle) * 146;
-          const y = cy + Math.sin(angle) * 146;
+          const x = Math.round((cx + Math.cos(angle) * 146) * 100) / 100;
+          const y = Math.round((cy + Math.sin(angle) * 146) * 100) / 100;
           return (
             <g key={`l-${d}`}>
               <text x={x} y={y - 3} textAnchor="middle" fontFamily="var(--font-sans)" fontSize="11" fontWeight="600" fill={ink}>{DIMENSION_LABELS[d]}</text>
