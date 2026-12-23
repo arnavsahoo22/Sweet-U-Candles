@@ -1,5 +1,5 @@
 import { Check, X } from "lucide-react";
-import { CandleIllustration } from "@/components/visualization";
+import { CandleStill } from "@/components/visualization";
 import { OrderStatusTag } from "@/components/ui/status";
 import { OrderSummaryRows } from "./order-summary";
 import { parseRecipe, type OrderWithDetails } from "@/lib/server/order-queries";
@@ -25,12 +25,12 @@ export function OrderTimeline({ order }: { order: OrderWithDetails }) {
         const isCurrent = !cancelled && i === currentIndex;
         return (
           <li key={step} className="relative flex gap-3 pb-5 sm:flex-col sm:gap-2 sm:pb-0 sm:pr-3" aria-current={isCurrent ? "step" : undefined}>
-            {i < steps.length - 1 && <span className={cn("absolute left-[11px] top-6 h-[calc(100%-1.5rem)] w-px sm:left-6 sm:top-[11px] sm:h-px sm:w-[calc(100%-1.5rem)]", done && reached.has(steps[i + 1]) ? "bg-amethyst" : "bg-line-strong")} aria-hidden />}
-            <span className={cn("relative z-10 grid size-6 shrink-0 place-items-center rounded-full border", done ? "border-amethyst bg-amethyst text-white" : "border-line-strong bg-surface text-ink-subtle", isCurrent && "ring-4 ring-lilac")}>
+            {i < steps.length - 1 && <span className={cn("absolute left-[11px] top-6 h-[calc(100%-1.5rem)] w-px sm:left-6 sm:top-[11px] sm:h-px sm:w-[calc(100%-1.5rem)]", done && reached.has(steps[i + 1]) ? "bg-rose" : "bg-line-strong")} aria-hidden />}
+            <span className={cn("relative z-10 grid size-6 shrink-0 place-items-center rounded-full border", done ? "border-rose bg-rose text-white" : "border-line-strong bg-surface text-ink-subtle", isCurrent && "ring-4 ring-blush")}>
               {done ? <Check className="size-3.5" aria-hidden /> : <span className="size-1.5 rounded-full bg-line-strong" />}
             </span>
             <div>
-              <p className={cn("text-sm font-semibold", done ? "text-charcoal" : "text-ink-subtle")}>{STATUS_LABELS[step]}</p>
+              <p className={cn("text-sm font-semibold", done ? "text-ink" : "text-ink-subtle")}>{STATUS_LABELS[step]}</p>
               <p className="text-xs text-ink-muted">{at ? dateTime(at) : "Pending"}</p>
             </div>
           </li>
@@ -52,8 +52,8 @@ export function OrderItemsList({ order }: { order: OrderWithDetails }) {
         const recipe = parseRecipe(item.recipeSnapshot);
         return (
           <li key={item.id} className="grid grid-cols-[64px_1fr_auto] gap-4 py-4">
-            <div className="flex aspect-square items-end justify-center rounded-[2px] bg-lilac-soft p-1.5">
-              <CandleIllustration presetKey={item.imagePreset} lit={false} className="h-auto w-full" title="" />
+            <div className="flex aspect-square items-end justify-center rounded-[2px] bg-blush-soft p-1.5">
+              <CandleStill sizes="64px" />
             </div>
             <div className="min-w-0">
               <p className="font-medium">{item.name} <span className="text-ink-subtle">× {item.quantity}</span></p>
@@ -81,13 +81,13 @@ export function OrderOverview({ order, freeDeliveryThresholdCents }: { order: Or
       <div className="space-y-10">
         <section aria-labelledby="track-heading">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="track-heading" className="font-display text-xl text-plum">Tracking</h2>
+            <h2 id="track-heading" className="font-display text-xl text-ink">Tracking</h2>
             <OrderStatusTag status={order.status} />
           </div>
           <div className="mt-5"><OrderTimeline order={order} /></div>
         </section>
         <section aria-labelledby="items-heading">
-          <h2 id="items-heading" className="font-display text-xl text-plum">Items</h2>
+          <h2 id="items-heading" className="font-display text-xl text-ink">Items</h2>
           <div className="mt-2"><OrderItemsList order={order} /></div>
         </section>
       </div>

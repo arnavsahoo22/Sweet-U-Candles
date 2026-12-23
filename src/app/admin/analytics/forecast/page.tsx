@@ -65,10 +65,10 @@ export default async function ForecastPage({ searchParams }: { searchParams: Pro
             actions={
               <form className="flex items-center gap-2">
                 <label htmlFor="fc-product" className="sr-only">Product</label>
-                <select id="fc-product" name="product" defaultValue={selected.productId} className="select-control h-9 rounded-full border border-line-strong bg-surface pl-3.5 pr-9 text-sm focus:border-amethyst focus:outline-none">
+                <select id="fc-product" name="product" defaultValue={selected.productId} className="select-control h-9 rounded-full border border-line-strong bg-surface pl-3.5 pr-9 text-sm focus:border-rose focus:outline-none">
                   {rows.map((r) => <option key={r.productId} value={r.productId}>{r.name}</option>)}
                 </select>
-                <button type="submit" className="h-9 rounded-full bg-amethyst px-4 text-sm font-semibold text-white hover:bg-amethyst-dark">Show</button>
+                <button type="submit" className="h-9 rounded-full bg-rose px-4 text-sm font-semibold text-white hover:bg-rose-deep">Show</button>
               </form>
             }
           >
@@ -113,8 +113,8 @@ export default async function ForecastPage({ searchParams }: { searchParams: Pro
             {rows.map((r) => {
               const urgent = needsAttention(r.plan, now);
               return (
-                <tr key={r.productId} className={cn("border-b border-line last:border-0", r.productId === selected?.productId && "bg-lilac-soft/60")}>
-                  <td className={td}><Link href={`/admin/analytics/forecast?product=${r.productId}`} className="font-medium hover:text-amethyst hover:underline">{r.name}</Link></td>
+                <tr key={r.productId} className={cn("border-b border-line last:border-0", r.productId === selected?.productId && "bg-blush-soft/60")}>
+                  <td className={td}><Link href={`/admin/analytics/forecast?product=${r.productId}`} className="font-medium hover:text-rose hover:underline">{r.name}</Link></td>
                   <td className={td}><StatusTag tone={QUALITY[r.forecast.quality].tone}>{QUALITY[r.forecast.quality].label}</StatusTag></td>
                   <td className={`${td} tabular text-right`}>{r.available}</td>
                   <td className={`${td} tabular text-right`}>{r.plan.averageWeeklyDemand.toFixed(1)}</td>

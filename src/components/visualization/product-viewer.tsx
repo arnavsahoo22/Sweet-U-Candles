@@ -1,88 +1,78 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
-import { Flame, Minus, Plus, RotateCcw, MoveHorizontal } from "lucide-react";
-import { CandleIllustration } from "./candle-illustration";
-import type { ProductViewerProps } from "./types";
+import { useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Flame, Minus, MoveHorizontal, Plus, RotateCcw } from "lucide-react";
+import { getPreset } from "@/lib/catalog/candle-presets";
 import { cn } from "@/lib/cn";
+import { CandleStill } from "./candle-still";
+import { StagePoster } from "./stage/stage";
+import { useStageScene } from "./stage/stage-store";
+import type { ProductViewerState, StageScene } from "./types";
 
-/**
- * Product Details viewer (fallback renderer). Supports drag-to-turn (a 2.5D rotation of the
- * label around the jar), zoom, reset and lighting the candle. The future 3D renderer will
- * implement the same ProductViewerProps with the Blender model.
- */
-export function ProductViewer({ productName, presetKey, vessel, imagePath, state, onStateChange }: ProductViewerProps) {
+const INITIAL_VIEW: ProductViewerState = { rotation: 0, zoom: 1, lit: true };
+const ZOOM = { min: 1, max: 1.5, step: 0.125 };
+const TURN_STEP = 0.6;
+const DRAG_PIXELS_PER_RADIAN = 120;
+
+/** Turning, zooming and lighting the candle that stands behind the product page. */
+export function ProductViewer({ productName, presetKey }: { productName: string; presetKey: string }) {
+  const [view, setView] = useState(INITIAL_VIEW);
   const drag = useRef<{ x: number; rotation: number } | null>(null);
-  const set = (patch: Partial<typeof state>) => onStateChange({ ...state, ...patch });
-  const zoom = Math.min(2.5, Math.max(1, state.zoom));
+  useStageScene(useMemo((): StageScene => ({ kind: "product", waxTint: getPreset(presetKey).wax, view }), [presetKey, view]));
+  const update = (patch: Partial<ProductViewerState>) => setView((current) => ({ ...current, ...patch }));
+  const zoomBy = (amount: number) => update({ zoom: Math.min(ZOOM.max, Math.max(ZOOM.min, view.zoom + amount)) });
 
   return (
     <div className="relative flex h-full flex-col">
       <div
-        className={cn("relative flex flex-1 touch-pan-y items-center justify-center overflow-hidden", !imagePath && "cursor-grab active:cursor-grabbing")}
+        role="img"
+        aria-label={`${productName} candle`}
+        className="relative flex-1 cursor-grab touch-pan-y active:cursor-grabbing"
         onPointerDown={(event) => {
-          if (imagePath) return;
-          drag.current = { x: event.clientX, rotation: state.rotation };
-          (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+          drag.current = { x: event.clientX, rotation: view.rotation };
+          event.currentTarget.setPointerCapture(event.pointerId);
         }}
         onPointerMove={(event) => {
-          if (!drag.current) return;
-          set({ rotation: drag.current.rotation + (event.clientX - drag.current.x) / 120 });
+          if (drag.current) update({ rotation: drag.current.rotation + (event.clientX - drag.current.x) / DRAG_PIXELS_PER_RADIAN });
         }}
         onPointerUp={() => (drag.current = null)}
         onPointerCancel={() => (drag.current = null)}
-        onWheel={(event) => {
-          if (!event.ctrlKey) return;
-          event.preventDefault();
-          set({ zoom: Math.min(2.5, Math.max(1, zoom - event.deltaY / 400)) });
-        }}
       >
-        <div className="transition-transform duration-300 ease-[var(--ease-out-quart)]" style={{ transform: `scale(${zoom})` }}>
-          {imagePath ? (
-            <Image src={imagePath} alt={`${productName} candle`} width={640} height={800} className="h-auto max-h-[560px] w-auto object-contain" unoptimized />
-          ) : (
-            <CandleIllustration presetKey={presetKey} vessel={vessel} name={productName} lit={state.lit} rotation={state.rotation} className="h-auto w-[min(440px,80vw)]" title={`${productName} candle, ${vessel} size`} />
-          )}
-        </div>
+        <StagePoster className="absolute inset-0">
+          <CandleStill pose="lit" className="mx-auto h-full w-auto object-contain" />
+        </StagePoster>
       </div>
-      <div className="flex items-center justify-between gap-3 px-2 pt-4" role="toolbar" aria-label="Candle viewer controls">
-        <p className="flex items-center gap-1.5 text-xs text-ink-muted">
-          {!imagePath && (
-            <>
-              <MoveHorizontal className="size-3.5" aria-hidden /> Drag to turn the jar
-            </>
-          )}
+      <div className="flex items-center justify-center gap-1" role="toolbar" aria-label="Candle viewer controls">
+        <p className="mr-3 flex items-center gap-1.5 text-sm text-ink-muted max-sm:sr-only">
+          <MoveHorizontal className="size-4" aria-hidden /> Drag to turn
         </p>
-        <div className="flex items-center gap-1">
-          {!imagePath && (
-            <>
-              <ViewerButton label="Turn left" onClick={() => set({ rotation: state.rotation - 0.6 })}>
-                <span aria-hidden className="text-sm">‹</span>
-              </ViewerButton>
-              <ViewerButton label="Turn right" onClick={() => set({ rotation: state.rotation + 0.6 })}>
-                <span aria-hidden className="text-sm">›</span>
-              </ViewerButton>
-            </>
-          )}
-          <ViewerButton label="Zoom out" onClick={() => set({ zoom: Math.max(1, zoom - 0.25) })} disabled={zoom <= 1}>
-            <Minus className="size-3.5" />
-          </ViewerButton>
-          <ViewerButton label="Zoom in" onClick={() => set({ zoom: Math.min(2.5, zoom + 0.25) })} disabled={zoom >= 2.5}>
-            <Plus className="size-3.5" />
-          </ViewerButton>
-          {!imagePath && (
-            <ViewerButton label={state.lit ? "Extinguish candle" : "Light candle"} pressed={state.lit} onClick={() => set({ lit: !state.lit })}>
-              <Flame className="size-3.5" />
-            </ViewerButton>
-          )}
-          <ViewerButton label="Reset view" onClick={() => onStateChange({ rotation: 0, zoom: 1, lit: true })}>
-            <RotateCcw className="size-3.5" />
-          </ViewerButton>
-        </div>
+        <ViewerButton label="Turn left" onClick={() => update({ rotation: view.rotation - TURN_STEP })}>
+          <ChevronLeft className="size-4" />
+        </ViewerButton>
+        <ViewerButton label="Turn right" onClick={() => update({ rotation: view.rotation + TURN_STEP })}>
+          <ChevronRight className="size-4" />
+        </ViewerButton>
+        <ViewerButton label="Zoom out" onClick={() => zoomBy(-ZOOM.step)} disabled={view.zoom <= ZOOM.min}>
+          <Minus className="size-4" />
+        </ViewerButton>
+        <ViewerButton label="Zoom in" onClick={() => zoomBy(ZOOM.step)} disabled={view.zoom >= ZOOM.max}>
+          <Plus className="size-4" />
+        </ViewerButton>
+        <ViewerButton label={view.lit ? "Extinguish candle" : "Light candle"} pressed={view.lit} onClick={() => update({ lit: !view.lit })}>
+          <Flame className="size-4" />
+        </ViewerButton>
+        <ViewerButton label="Reset view" onClick={() => setView(INITIAL_VIEW)}>
+          <RotateCcw className="size-4" />
+        </ViewerButton>
       </div>
     </div>
   );
+}
+
+/** A product with its own photograph shows that instead of the live candle. */
+export function ProductPhoto({ productName, imagePath }: { productName: string; imagePath: string }) {
+  return <Image src={imagePath} alt={`${productName} candle`} width={640} height={800} className="mx-auto h-full w-auto object-contain" unoptimized />;
 }
 
 function ViewerButton({ label, children, onClick, disabled, pressed }: { label: string; children: React.ReactNode; onClick: () => void; disabled?: boolean; pressed?: boolean }) {
@@ -94,10 +84,7 @@ function ViewerButton({ label, children, onClick, disabled, pressed }: { label: 
       aria-label={label}
       aria-pressed={pressed}
       title={label}
-      className={cn(
-        "grid size-9 place-items-center rounded-full border border-line bg-surface text-charcoal transition-colors hover:border-amethyst hover:text-amethyst disabled:opacity-40",
-        pressed && "border-amber/60 bg-[#FBF3E6] text-amber-dark",
-      )}
+      className={cn("grid size-11 place-items-center rounded-full text-ink transition-colors hover:bg-surface disabled:opacity-40", pressed && "bg-surface text-oak-deep")}
     >
       {children}
     </button>

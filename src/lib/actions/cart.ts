@@ -8,6 +8,7 @@ import { getSettings } from "@/lib/server/settings";
 import { loadPromotionRule } from "@/lib/server/promotions";
 import { evaluatePromotion } from "@/lib/domain/pricing";
 import { availableToSell } from "@/lib/domain/inventory";
+import { storefrontVariant } from "@/lib/domain/storefront";
 import { blendProfile, profileFromRecord, rankDimensions } from "@/lib/domain/fragrance";
 import { validateBlend } from "@/lib/domain/balancing";
 import { describeBlend } from "@/lib/domain/description";
@@ -25,8 +26,11 @@ export async function addToCartAction(variantId: string, quantityInput: number):
   const quantity = quantitySchema.safeParse(quantityInput);
   if (!quantity.success) return invalid(quantity.error, quantity.error.issues[0].message);
   try {
-    const variant = await prisma.productVariant.findUnique({ where: { id: String(variantId) }, include: { product: true } });
-    if (!variant || !variant.active || variant.product.status !== "PUBLISHED") return fail("This candle is not available.");
+    const variant = await prisma.productVariant.findUnique({
+      where: { id: String(variantId) },
+      include: { product: { include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } } } } },
+    });
+    if (!variant || variant.product.status !== "PUBLISHED" || storefrontVariant(variant.product.variants)?.id !== variant.id) return fail("This candle is not available.");
     const cartId = await ensureCartId();
     const existing = await prisma.cartItem.findFirst({ where: { cartId, variantId: variant.id } });
     const desired = (existing?.quantity ?? 0) + quantity.data;

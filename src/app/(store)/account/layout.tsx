@@ -10,10 +10,10 @@ export default async function AccountLayout({ children }: { children: React.Reac
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-ink-muted">Signed in as {user.email}</p>
-          <h1 className="display-md mt-1 text-plum">Hello, {user.name.split(" ")[0]}</h1>
+          <h1 className="display-md mt-1 text-ink">Hello, {user.name.split(" ")[0]}</h1>
         </div>
         <form action={logoutAction}>
-          <button type="submit" className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-lilac-soft hover:text-plum">
+          <button type="submit" className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-blush-soft hover:text-ink">
             <LogOut className="size-4" aria-hidden /> Sign out
           </button>
         </form>

@@ -141,7 +141,7 @@ export function PromotionsManager({ rows, products }: { rows: PromotionRow[]; pr
             {rows.map((row) => (
               <tr key={row.id} className="border-b border-line last:border-0" data-testid="promo-row">
                 <td className={td}>
-                  <span className="font-mono text-[0.8125rem] font-semibold text-plum">{row.code}</span>
+                  <span className="font-mono text-[0.8125rem] font-semibold text-ink">{row.code}</span>
                   <span className="block max-w-56 text-xs text-ink-subtle">{row.description}</span>
                 </td>
                 <td className={`${td} text-ink-muted`}>{describeDiscount(row)}</td>
@@ -151,7 +151,7 @@ export function PromotionsManager({ rows, products }: { rows: PromotionRow[]; pr
                 <td className={td}>
                   <span className="tabular text-sm">{row.usedCount}{row.usageLimit !== null && <span className="text-ink-subtle"> / {row.usageLimit}</span>}</span>
                   {row.usageLimit !== null && (
-                    <span className="mt-1 block h-1.5 w-20 rounded-full bg-panel"><span className="block h-full rounded-full bg-amethyst" style={{ width: `${Math.min(100, (row.usedCount / row.usageLimit) * 100)}%` }} /></span>
+                    <span className="mt-1 block h-1.5 w-20 rounded-full bg-panel"><span className="block h-full rounded-full bg-rose" style={{ width: `${Math.min(100, (row.usedCount / row.usageLimit) * 100)}%` }} /></span>
                   )}
                 </td>
                 <td className={`${td} tabular text-right`}>{formatCents(row.discountGivenCents)}</td>
@@ -190,7 +190,7 @@ export function PromotionsManager({ rows, products }: { rows: PromotionRow[]; pr
             </Field>
             <Field label="Short description" error={errors.description}>{(p) => <Input {...p} value={form.description} maxLength={120} placeholder="Shown to customers at checkout" onChange={(e) => set("description", e.target.value)} />}</Field>
             <div className="sm:col-span-2">
-              <span className="mb-1.5 block text-[0.8125rem] font-semibold text-charcoal">Discount type</span>
+              <span className="mb-1.5 block text-[0.8125rem] font-semibold text-ink">Discount type</span>
               <Segmented label="Discount type" value={form.type} onChange={(v) => set("type", v)} options={[{ value: "PERCENT", label: "Percent off" }, { value: "FIXED", label: "Amount off" }]} />
             </div>
             {form.type === "PERCENT" ? (

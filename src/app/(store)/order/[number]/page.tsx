@@ -25,9 +25,9 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         <header className="rise-in flex flex-col gap-5 border-b border-line pb-10 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="flex items-center gap-2 text-sm font-semibold text-success"><CheckCircle2 className="size-5" aria-hidden /> Order placed</p>
-            <h1 className="display-lg mt-3 text-plum">Thank you, {order.customerName.split(" ")[0]}.</h1>
+            <h1 className="display-lg mt-3 text-ink">Thank you, {order.customerName.split(" ")[0]}.</h1>
             <p className="lede mt-3">
-              Your order number is <strong className="font-semibold text-charcoal" data-testid="order-number">{order.number}</strong>. We recorded a simulated payment of {formatCents(order.totalCents)}. {order.fulfillmentMethod === "PICKUP" ? settings.pickupInstructions : "We'll let you know when it ships."}
+              Your order number is <strong className="font-semibold text-ink" data-testid="order-number">{order.number}</strong>. We recorded a simulated payment of {formatCents(order.totalCents)}. {order.fulfillmentMethod === "PICKUP" ? settings.pickupInstructions : "We'll let you know when it ships."}
             </p>
           </div>
           <div className="no-print flex flex-wrap gap-2">
@@ -38,7 +38,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       ) : (
         <header className="border-b border-line pb-8">
           <p className="text-sm text-ink-muted">Order</p>
-          <h1 className="display-md mt-1 text-plum" data-testid="order-number">{order.number}</h1>
+          <h1 className="display-md mt-1 text-ink" data-testid="order-number">{order.number}</h1>
           <p className="mt-2 text-sm text-ink-muted">Placed {order.placedAt.toLocaleDateString("en-US", { dateStyle: "long" })}</p>
         </header>
       )}

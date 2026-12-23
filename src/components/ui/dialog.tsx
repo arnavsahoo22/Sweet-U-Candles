@@ -38,7 +38,7 @@ export function Dialog({
       }}
       aria-labelledby="dialog-title"
       className={cn(
-        "m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-line bg-surface p-0 text-charcoal shadow-[var(--shadow-lift)] backdrop:bg-plum-deep/40 open:[animation:toast-in_240ms_var(--ease-out-expo)_both]",
+        "m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-line bg-surface p-0 text-ink shadow-[var(--shadow-lift)] backdrop:bg-ink/40 open:[animation:toast-in_240ms_var(--ease-out-expo)_both]",
         className,
       )}
     >
@@ -49,7 +49,7 @@ export function Dialog({
           </h2>
           {description && <p className="mt-1 text-sm text-ink-muted">{description}</p>}
         </div>
-        <button onClick={onClose} className="rounded-md p-1 text-ink-subtle hover:bg-panel hover:text-charcoal" aria-label="Close dialog">
+        <button onClick={onClose} className="rounded-md p-1 text-ink-subtle hover:bg-panel hover:text-ink" aria-label="Close dialog">
           <X className="size-4" />
         </button>
       </div>

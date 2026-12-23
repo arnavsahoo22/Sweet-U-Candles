@@ -1,5 +1,5 @@
-// Built-in candle illustration styles. Each product references one preset by key; the
-// CandleIllustration component reads these colors. Admins choose a preset per product, and may
+// Built-in candle color sets. Each product references one by key: the 3D candle takes its wax color,
+// and the admin's cost breakdown drawing uses the rest. Admins choose one per product, and may
 // additionally upload a photograph.
 
 export interface CandlePreset {

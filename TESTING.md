@@ -4,9 +4,9 @@
 | --- | --- | --- |
 | `npm run typecheck` | TypeScript in strict mode, whole project | No errors |
 | `npm run lint` | ESLint (Next.js rules) | No errors, no warnings |
-| `npm test` | 74 unit tests (Vitest) | 74 passed |
+| `npm test` | 99 unit tests (Vitest) | 99 passed |
 | `npm run build` | Production build, 36 routes | Succeeds |
-| `npm run test:e2e` | 18 browser flows (Playwright, Chromium) | 18 passed, twice in a row |
+| `npm run test:e2e` | 20 browser flows (Playwright, Chromium) | 20 passed |
 
 `npm run check` runs type-check, lint and unit tests together.
 
@@ -21,6 +21,9 @@ They cover the pure logic in `src/lib/domain/`, where every business rule lives.
 | `commerce.test.ts` | Half-up rounding, order totals, delivery threshold, tax on the discounted amount, custom pricing, every promotion rule, budget mode |
 | `operations.test.ts` | Cost breakdown, capacity and limiting material, unit conversion, inventory restoration, forecasting weights, weekly buckets, outlier capping, backtest without future data, restock planning, Smart CRM consent and threshold rules, the order state machine, catalog search |
 | `admin.test.ts` | Sales metrics and net-sales definition, comparison periods, chart buckets, product and family performance, CSV quoting and formula protection, customer segments and spend, promotion status labels and descriptions |
+| `lab.test.ts` | Pour timing and the liquid color and level in the Scent Lab |
+| `journey.test.ts` | Home's scroll timing, frame order and preloading, shop layout choice |
+| `scent-leads.test.ts` | The ScentDNA email list and who agreed to be contacted |
 
 ## End-to-end tests (`tests/e2e/`)
 
@@ -35,6 +38,7 @@ campaigns).
 | 2 | Search, family filter, result counts | `01-storefront` |
 | 3 | Guest checkout with simulated payment; receipt PDF | `01-storefront` |
 | 4 | ScentDNA questionnaire (keyboard path) → profile and six matches | `01-storefront` |
+| 4b | Leaving a name and email with the result is confirmed; the marketing box starts empty | `01-storefront` |
 | 5 | "Create my scent" imports the profile into the Scent Lab | `01-storefront` |
 | 6 | Name and price a custom blend, add it to the cart | `01-storefront` |
 | 7 | Check out the custom blend | `01-storefront` |
@@ -48,6 +52,7 @@ campaigns).
 | 15 | Smart CRM: threshold changes the audience, non-consenting customers excluded, campaign recorded | `03-admin` |
 | 16 | New promotion applies at the cart, then is refused once paused | `03-admin` |
 | 17 | Report export: CSV (header, rows, attachment) and PDF | `03-admin` |
+| 17b | The email list shows quiz sign-ups and keeps out people who did not agree to marketing | `03-admin` |
 | 18 | Guests and customers are kept out of admin pages and the admin API | `04-access` |
 
 ### Running them

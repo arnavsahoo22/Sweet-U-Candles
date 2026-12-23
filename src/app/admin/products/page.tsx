@@ -10,7 +10,7 @@ import { PageHeader, Table, td, th } from "@/components/admin/ui";
 import { ProductsNav } from "@/components/admin/products/products-nav";
 import { StatusTag } from "@/components/ui/status";
 import { ButtonLink } from "@/components/ui/button";
-import { CandleIllustration } from "@/components/visualization";
+import { CandleStill } from "@/components/visualization";
 import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/cn";
 
@@ -58,7 +58,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
               key={tab.value}
               href={`/admin/products?status=${tab.value}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
               aria-current={status === tab.value ? "true" : undefined}
-              className={cn("rounded-md px-3 py-1.5 text-xs font-semibold", status === tab.value ? "bg-surface text-plum shadow-sm" : "text-ink-muted hover:text-charcoal")}
+              className={cn("rounded-md px-3 py-1.5 text-xs font-semibold", status === tab.value ? "bg-surface text-ink shadow-sm" : "text-ink-muted hover:text-ink")}
             >
               {tab.label} <span className="tabular ml-1 text-ink-subtle">{countFor(tab.value)}</span>
             </Link>
@@ -68,7 +68,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
           <input type="hidden" name="status" value={status} />
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
           <label htmlFor="product-search" className="sr-only">Search products</label>
-          <input id="product-search" name="q" defaultValue={q} placeholder="Search name or SKU" className="h-9 w-64 rounded-full border border-line-strong bg-surface pl-9 pr-4 text-sm focus:border-amethyst focus:outline-none focus:ring-3 focus:ring-amethyst/15" />
+          <input id="product-search" name="q" defaultValue={q} placeholder="Search name or SKU" className="h-9 w-64 rounded-full border border-line-strong bg-surface pl-9 pr-4 text-sm focus:border-rose focus:outline-none focus:ring-3 focus:ring-rose/15" />
         </form>
       </div>
 
@@ -91,16 +91,16 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                   <tr key={p.id} className="border-b border-line last:border-0 hover:bg-canvas">
                     <td className={td}>
                       <Link href={`/admin/products/${p.id}`} className="group flex items-center gap-3">
-                        <span className="relative grid size-11 shrink-0 place-items-end justify-center overflow-hidden rounded-md bg-lilac-soft p-1">
-                          {p.imagePath ? <Image src={p.imagePath} alt="" fill className="object-cover" unoptimized sizes="44px" /> : <CandleIllustration presetKey={p.imagePreset} lit={false} className="h-auto w-full" title="" />}
+                        <span className="relative grid size-11 shrink-0 place-items-end justify-center overflow-hidden rounded-md bg-blush-soft p-1">
+                          {p.imagePath ? <Image src={p.imagePath} alt="" fill className="object-cover" unoptimized sizes="44px" /> : <CandleStill sizes="44px" />}
                         </span>
                         <span className="min-w-0">
-                          <span className="block font-semibold text-charcoal group-hover:text-amethyst group-hover:underline">{p.name}</span>
+                          <span className="block font-semibold text-ink group-hover:text-rose group-hover:underline">{p.name}</span>
                           <span className="block max-w-56 truncate text-xs text-ink-muted">{p.tagline}</span>
                         </span>
                       </Link>
                     </td>
-                    <td className={td}><StatusTag tone={STATUS_TONE[p.status as keyof typeof STATUS_TONE] ?? "neutral"}>{p.status === "PUBLISHED" ? "Published" : p.status === "DRAFT" ? "Draft" : "Archived"}</StatusTag>{p.featured && <span className="ml-1.5 text-xs text-amber-dark">Featured</span>}</td>
+                    <td className={td}><StatusTag tone={STATUS_TONE[p.status as keyof typeof STATUS_TONE] ?? "neutral"}>{p.status === "PUBLISHED" ? "Published" : p.status === "DRAFT" ? "Draft" : "Archived"}</StatusTag>{p.featured && <span className="ml-1.5 text-xs text-oak-deep">Featured</span>}</td>
                     <td className={`${td} text-ink-muted`}>{DIMENSION_LABELS[familyToDimension(p.family)] ?? p.family}</td>
                     <td className={`${td} text-ink-muted`}>{active.map((v) => v.label.replace(" Jar", "").replace("Travel ", "")).join(", ") || "None active"}</td>
                     <td className={`${td} tabular whitespace-nowrap text-right`}>{prices.length ? (Math.min(...prices) === Math.max(...prices) ? formatCents(prices[0]) : `${formatCents(Math.min(...prices))}–${formatCents(Math.max(...prices))}`) : "—"}</td>

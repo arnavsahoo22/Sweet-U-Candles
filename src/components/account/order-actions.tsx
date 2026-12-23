@@ -78,7 +78,7 @@ export function OrderActions({ order, canCancel, canModify, settings }: { order:
         }
       >
         <p className="text-sm text-ink-muted">
-          A simulated refund of <strong className="tabular text-charcoal">{formatCents(order.totalCents)}</strong> will be recorded, and the candles and materials go back into stock. This can&apos;t be undone.
+          A simulated refund of <strong className="tabular text-ink">{formatCents(order.totalCents)}</strong> will be recorded, and the candles and materials go back into stock. This can&apos;t be undone.
         </p>
       </Dialog>
 

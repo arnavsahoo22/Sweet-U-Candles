@@ -49,7 +49,7 @@ registered from the storefront.
 npm run db:reset
 ```
 
-This rebuilds the database and reloads 13 candles, 46 customers and about 30 weeks of
+This rebuilds the database and reloads 31 candles (five on each floor, and one draft), 46 customers and about 30 weeks of
 order history. It erases every change made since, including settings. It refuses to run
 when `NODE_ENV=production`.
 
@@ -58,9 +58,9 @@ when `NODE_ENV=production`.
 ```bash
 npm run typecheck   # TypeScript, strict mode
 npm run lint        # ESLint
-npm test            # 74 unit tests (Vitest)
+npm test            # 99 unit tests (Vitest)
 npm run build       # production build
-npm run test:e2e    # 18 browser flows (Playwright) against a separate test database
+npm run test:e2e    # 20 browser flows (Playwright) against a separate test database
 ```
 
 The first Playwright run may need `npx playwright install chromium`. See
@@ -72,7 +72,7 @@ The first Playwright run may need `npx playwright install chromium`. See
 | --- | --- |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Structure, data model, request flow, security decisions |
 | [ALGORITHMS.md](ALGORITHMS.md) | Every formula: ScentDNA, matching, blending, pricing, costing, forecasting, CRM |
-| [ASSET_INTEGRATION.md](ASSET_INTEGRATION.md) | How to replace the 2D visualizations with the 3D candle model |
+| [ASSET_INTEGRATION.md](ASSET_INTEGRATION.md) | How the 3D scenes work, and how to replace a model or the label |
 | [TESTING.md](TESTING.md) | Unit and end-to-end tests, and how to run them |
 | [CREDITS.md](CREDITS.md) | Fonts, icons and libraries, with licences |
 | [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) | Feature checklist, known limitations, decisions made |
@@ -80,4 +80,4 @@ The first Playwright run may need `npx playwright install chromium`. See
 ## Technology
 
 Next.js 15 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 4 · SQLite with
-Prisma 6 · Zod · Zustand · Recharts · Lucide icons · pdf-lib · Vitest · Playwright.
+Prisma 6 · Zod · Zustand · Three.js with React Three Fiber · Motion · Recharts · Lucide icons · pdf-lib · Vitest · Playwright.

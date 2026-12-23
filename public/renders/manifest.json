@@ -1,0 +1,74 @@
+{
+  "hero": {
+    "status": "ready",
+    "poster": "/renders/hero/frame_0001.webp",
+    "wide": {
+      "dir": "/renders/hero",
+      "pattern": "frame_{0000}.webp",
+      "start": 1,
+      "count": 96,
+      "width": 960,
+      "height": 1028
+    },
+    "tall": {
+      "dir": "/renders/hero",
+      "pattern": "frame_{0000}.webp",
+      "start": 1,
+      "count": 96,
+      "width": 960,
+      "height": 1028
+    }
+  },
+  "craft": {
+    "status": "ready",
+    "poster": "/renders/take-apart/frame_0001.webp",
+    "wide": {
+      "dir": "/renders/take-apart",
+      "pattern": "frame_{0000}.webp",
+      "start": 1,
+      "count": 239,
+      "width": 960,
+      "height": 1120
+    },
+    "tall": {
+      "dir": "/renders/take-apart",
+      "pattern": "frame_{0000}.webp",
+      "start": 1,
+      "count": 239,
+      "width": 960,
+      "height": 1120
+    }
+  },
+  "shop": {
+    "status": "ready",
+    "model": "/models/cabinet/cabinet.glb",
+    "families": {
+      "FLORAL": {
+        "model": "/models/cabinet/props-floral.glb"
+      },
+      "WOODY": {
+        "model": "/models/cabinet/props-woody.glb"
+      },
+      "SWEET": {
+        "model": "/models/cabinet/props-sweet.glb"
+      },
+      "FRESH": {
+        "model": "/models/cabinet/props-fresh.glb"
+      },
+      "CITRUS": {
+        "model": "/models/cabinet/props-citrus.glb"
+      },
+      "EARTHY": {
+        "model": "/models/cabinet/props-earthy.glb"
+      }
+    }
+  },
+  "lab": {
+    "status": "ready",
+    "model": "/models/lab-station.glb"
+  },
+  "scentdna": {
+    "status": "ready",
+    "model": "/models/scentdna.glb"
+  }
+}

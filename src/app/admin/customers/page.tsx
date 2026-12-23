@@ -66,7 +66,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
       <div className="mb-4 mt-6 flex flex-wrap items-center justify-between gap-3">
         <nav aria-label="Customer segment" className="inline-flex flex-wrap rounded-lg border border-line bg-panel p-0.5">
           {CUSTOMER_SEGMENTS.map((s) => (
-            <Link key={s.value} href={href({ segment: s.value })} title={SEGMENT_HINTS[s.value]} aria-current={segment === s.value ? "true" : undefined} className={cn("rounded-md px-3 py-1.5 text-xs font-semibold", segment === s.value ? "bg-surface text-plum shadow-sm" : "text-ink-muted hover:text-charcoal")}>
+            <Link key={s.value} href={href({ segment: s.value })} title={SEGMENT_HINTS[s.value]} aria-current={segment === s.value ? "true" : undefined} className={cn("rounded-md px-3 py-1.5 text-xs font-semibold", segment === s.value ? "bg-surface text-ink shadow-sm" : "text-ink-muted hover:text-ink")}>
               {s.label} <span className="tabular ml-1 text-ink-subtle">{counts[s.value]}</span>
             </Link>
           ))}
@@ -74,15 +74,15 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
         <form className="flex flex-wrap items-center gap-2" role="search">
           {segment !== "all" && <input type="hidden" name="segment" value={segment} />}
           <label htmlFor="customer-sort" className="text-xs font-medium text-ink-muted">Sort by</label>
-          <select id="customer-sort" name="sort" defaultValue={sort} className="select-control h-9 rounded-full border border-line-strong bg-surface pl-3.5 pr-9 text-sm focus:border-amethyst focus:outline-none">
+          <select id="customer-sort" name="sort" defaultValue={sort} className="select-control h-9 rounded-full border border-line-strong bg-surface pl-3.5 pr-9 text-sm focus:border-rose focus:outline-none">
             {CUSTOMER_SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
           </select>
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
             <label htmlFor="customer-search" className="sr-only">Search customers</label>
-            <input id="customer-search" name="q" defaultValue={params.q ?? ""} placeholder="Name, email or phone" className="h-9 w-60 rounded-full border border-line-strong bg-surface pl-9 pr-4 text-sm focus:border-amethyst focus:outline-none focus:ring-3 focus:ring-amethyst/15" />
+            <input id="customer-search" name="q" defaultValue={params.q ?? ""} placeholder="Name, email or phone" className="h-9 w-60 rounded-full border border-line-strong bg-surface pl-9 pr-4 text-sm focus:border-rose focus:outline-none focus:ring-3 focus:ring-rose/15" />
           </div>
-          <button type="submit" className="h-9 rounded-full border border-line-strong px-4 text-sm font-medium hover:border-amethyst">Apply</button>
+          <button type="submit" className="h-9 rounded-full border border-line-strong px-4 text-sm font-medium hover:border-rose">Apply</button>
         </form>
       </div>
       <p className="mb-3 text-xs text-ink-muted">{SEGMENT_HINTS[segment]}</p>
@@ -109,7 +109,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                 return (
                   <tr key={c.id} className="border-b border-line last:border-0 hover:bg-canvas">
                     <td className={td}>
-                      <Link href={`/admin/customers/${c.id}`} className="font-semibold text-plum hover:underline" data-testid="customer-link">{c.name}</Link>
+                      <Link href={`/admin/customers/${c.id}`} className="font-semibold text-ink hover:underline" data-testid="customer-link">{c.name}</Link>
                       <span className="block text-xs text-ink-subtle">{c.email}</span>
                     </td>
                     <td className={`${td} tabular text-right`}>{c.summary.orderCount}{c.summary.cancelledCount > 0 && <span className="block text-xs text-ink-subtle">{c.summary.cancelledCount} cancelled</span>}</td>
@@ -138,8 +138,8 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
         <nav className="mt-4 flex items-center justify-between text-sm" aria-label="Pagination">
           <span className="tabular text-ink-muted">{(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, rows.length)} of {rows.length}</span>
           <span className="flex gap-2">
-            {page > 1 && <Link href={href({ page: String(page - 1) })} className="inline-flex items-center gap-1 rounded-full border border-line-strong px-3 py-1.5 hover:border-amethyst"><ChevronLeft className="size-4" aria-hidden /> Previous</Link>}
-            {page < pages && <Link href={href({ page: String(page + 1) })} className="inline-flex items-center gap-1 rounded-full border border-line-strong px-3 py-1.5 hover:border-amethyst">Next <ChevronRight className="size-4" aria-hidden /></Link>}
+            {page > 1 && <Link href={href({ page: String(page - 1) })} className="inline-flex items-center gap-1 rounded-full border border-line-strong px-3 py-1.5 hover:border-rose"><ChevronLeft className="size-4" aria-hidden /> Previous</Link>}
+            {page < pages && <Link href={href({ page: String(page + 1) })} className="inline-flex items-center gap-1 rounded-full border border-line-strong px-3 py-1.5 hover:border-rose">Next <ChevronRight className="size-4" aria-hidden /></Link>}
           </span>
         </nav>
       )}

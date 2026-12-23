@@ -1,65 +1,63 @@
-# 3D asset integration
+# 3D scenes and assets
 
-The brief calls for four 3D experiences. They are not rendered in 3D yet: the model files have
-not been supplied, so each one ships as a finished 2D renderer behind the same typed interface a
-3D renderer will use. Nothing outside `src/components/visualization/` needs to change when the
-models arrive.
+The storefront's 3D scenes fill the window behind the page. Text, buttons and forms are ordinary
+HTML laid over them, so everything can be read, focused and tested without the 3D.
 
-| Experience | Component | Used on | Current renderer |
-| --- | --- | --- | --- |
-| Hero candle and craftsmanship sequence | `CandleHero`, `CraftSequence` | Home page | SVG candle, scroll-driven explode and reassemble |
-| Product viewer | `ProductViewer` | Product page | SVG candle with rotate, zoom and light/unlight; photo when uploaded |
-| Fragrance particles | `ScentVisualization` | Scent Lab | Canvas 2D particles in each ingredient's colour, sized by its share |
-| Exploded cost view | `ExplodedCostViewer` | Admin → Products → Cost Breakdown | SVG exploded candle, clickable parts, cost and capacity per part |
+## How it fits together
 
-The animated ones (hero, craftsmanship sequence, particles) respect `prefers-reduced-motion`; the product viewer and exploded view move only when the user drags, clicks or uses the slider.
+One canvas lives in the store layout and stays there from page to page. A page asks it for a scene:
 
-## Where things go
+```tsx
+useStageScene(useMemo(() => ({ kind: "product", waxTint, view }), [waxTint, view]));
+```
 
-| File | Purpose |
+The camera then travels from the last scene to the new one. One canvas for the whole site means one
+graphics context and one copy of each model.
+
+| Page | Scene | Drawn by |
+| --- | --- | --- |
+| Home | The candle floats, comes apart on scroll, closes and joins the featured candles | `scenes/home-scene.tsx`: rendered frames, then live models |
+| Shop | A cabinet with one round table per fragrance family | `scenes/cabinet-scene.tsx` |
+| Product | One candle to turn, zoom and light | `scenes/product-scene.tsx` |
+| Scent Lab | A shelf of oils that pour into a vessel when picked | `scenes/lab/` |
+| ScentDNA | A strand that grows with every answer | `scenes/scentdna-scene.tsx` |
+| Admin, cost breakdown | An exploded candle with a cost on every part | `exploded-candle.tsx` (SVG, no 3D) |
+
+Paths below are inside `src/components/visualization/` unless they start with `public/` or `scripts/`.
+
+| Path | Purpose |
 | --- | --- |
-| `public/models/candle.glb` | Reserved for the Blender candle export (not present yet) |
-| `public/models/fragrance/<ingredient>.glb` | Optional per-ingredient models, e.g. `vanilla.glb` |
-| `public/textures/` | Textures referenced by the models |
-| `src/components/visualization/types.ts` | The props contract each renderer implements |
-| `src/components/visualization/asset-config.ts` | Model paths, renderer switches, mesh-name map |
+| `types.ts` | The typed props each renderer receives. Pages own the state; renderers only draw it |
+| `stage/` | The shared canvas, camera travel, pixel-ratio limit and frame pacing |
+| `three/` | Shared parts: model loading, the candle, glass, flame, studio light, frame playback |
+| `asset-config.ts` | Candle model path and the names of its parts |
+| `render-manifest.ts` | Typed view of `public/renders/manifest.json`, which lists frames and models |
+| `public/models/`, `public/renders/` | Files exported from Blender |
+| `public/images/candle/` | Transparent stills made by `npm run render:stills` |
+| `public/images/cabinet/` | Shop pictures for browsers without 3D, made by `npm run render:cabinet` |
 
-## The contract
+## Without 3D
 
-Every renderer receives plain data and reports interaction through callbacks (see `types.ts`):
+- **No WebGL, or a scene fails:** the stage marks itself unavailable and each page shows a flat
+  version built from stills or film. Shopping, blending and checkout work the same.
+- **Reduced motion:** scenes hold still, films show their poster and scroll sequences become plain
+  sections.
+- **While loading:** the words show first and the scene fades in when ready. Home shows the first
+  picture of its loop from the start.
 
-- `CandleHeroProps`: `scrollProgress` (0–1), `presetKey`, `reducedMotion`.
-- `CraftSequenceProps`: adds `activeComponent`, the part the copy beside it is describing.
-- `ProductViewerProps`: `state` (`rotation` in radians, `zoom` 1–2.5, `lit`) and `onStateChange`.
-- `ScentVisualizationProps`: `components` (name, hex colour, share; shares sum to 100),
-  `animationState`, `intensity`, flame `origin`.
-- `ExplodedCostViewerProps`: per-part cost, share, capacity and low-stock flag, `selectedId`,
-  `onSelect`, `limitingComponentId`, `explode` (0–1).
+## Replacing files
 
-Pages own the state; renderers only draw it. That is what makes them swappable.
+**A model.** Export over the file in `public/models/` and keep the node names. The candle needs
+`CONTAINER`, `LABEL`, `LID`, `WAX` and `WICK`; if they change, update `CANDLE_NODES` in
+`asset-config.ts`. `docs/redesign/asset-contract.md` lists the names for every other model.
 
-## Steps to add the 3D candle
+**The label.** The current label is a placeholder. It is the picture on the `web_label` material:
 
-1. **Inspect the model first.** Open `candle.glb` in Blender or <https://gltf.report> and write
-   down the actual mesh names. Do not guess them.
-2. **Map meshes to parts.** Fill `MESH_COMPONENT_MAP` in `asset-config.ts`, for example
-   `WICK: ["Wick"]`. The part ids are `LID`, `LABEL`, `WICK`, `WAX`, `FRAGRANCE`, `CONTAINER`.
-   Fragrance has no mesh; it is shown through the wax.
-3. **Install the renderer libraries:**
-   `npm install three @react-three/fiber @react-three/drei`.
-4. **Write the 3D renderer** next to the fallback, for example `product-viewer-3d.tsx`,
-   implementing the same props. Load it with `next/dynamic` and `ssr: false` so the server never
-   imports WebGL code.
-5. **Switch it on.** In the existing component, render the 3D version when
-   `RENDERERS.productViewer === "three"` and WebGL is available; otherwise keep the fallback.
-   Then set that entry to `"three"` in `asset-config.ts`.
-6. **Keep the fallback.** It remains the renderer for reduced motion, missing WebGL, a failed
-   model load, and print.
-7. **Check it.** Run `npm run test:e2e` (the flows do not depend on the renderer) and look at
-   the page at phone and desktop sizes. Keep the model under about 5 MB, using Draco or Meshopt
-   compression if needed.
+1. Replace that picture in Blender and export the candle again, or call `setLabel(texture)` from
+   `three/candle-rig.ts` to change it in the live scenes only.
+2. Run `npm run render:stills`, then `npm run render:cabinet -- http://localhost:3000` with the site
+   running, to update the stills.
+3. Render the hero and take-apart frames again, because the label is part of those pictures.
 
-Repeat steps 4–6 for `candleHero`, `scentVisualization` and `explodedCostViewer`. For the
-exploded view, move each mapped mesh along its own axis by `explode` × a distance per part
-(`EXPLODE_OFFSETS` gives the current 2D layout as a starting point), and raycast clicks to call
-`onSelect` with the part id.
+**A renderer.** Write a component that takes the same props from `types.ts` and use it in
+`stage/stage-canvas.tsx`. Pages, data and algorithms stay as they are.

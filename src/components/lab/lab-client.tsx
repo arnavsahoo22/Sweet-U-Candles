@@ -1,27 +1,27 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowRight, Minus, Plus, RotateCcw, ShoppingBag, Sparkles, Wand2 } from "lucide-react";
-import type { LabIngredient } from "@/lib/server/catalog";
-import { addIngredient, removeIngredient, setProportion, toggleLock, validateBlend, type BlendItem, type IngredientRule } from "@/lib/domain/balancing";
-import { generateRecipe } from "@/lib/domain/recipe";
-import { describeBlend } from "@/lib/domain/description";
-import { blendProfile, compatibility, dominantDimensions, type ScentProfile } from "@/lib/domain/fragrance";
-import { computeOrderTotals, customCandlePrice, type PricedLine, type PricingSettings, type PromotionRule } from "@/lib/domain/pricing";
-import { formatCents } from "@/lib/domain/money";
-import type { FulfillmentMethod, ScentDimension } from "@/lib/domain/constants";
+import { RotateCcw, Sparkles, Wand2 } from "lucide-react";
 import { saveCustomBlendAction } from "@/lib/actions/cart";
+import { cn } from "@/lib/cn";
+import { validateBlend, type IngredientRule } from "@/lib/domain/balancing";
+import { blendColor } from "@/lib/domain/blend-color";
+import type { FulfillmentMethod, ScentDimension } from "@/lib/domain/constants";
+import { describeBlend } from "@/lib/domain/description";
+import { blendProfile, compatibility, type ScentProfile } from "@/lib/domain/fragrance";
+import { computeOrderTotals, customCandlePrice, type PricedLine, type PricingSettings, type PromotionRule } from "@/lib/domain/pricing";
+import { SHELF_WINDOW, useMediaQuery } from "@/lib/motion/use-media-query";
+import type { LabIngredient } from "@/lib/server/catalog";
 import { useHydrated, useScentStore } from "@/lib/stores/scent-store";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/field";
 import { toast } from "@/components/ui/toast";
-import { ProfilePetals } from "@/components/store/profile-chart";
-import { LabStage } from "./lab-stage";
+import { StagePoster, useStageLeavesWith, useStageScene, useStageStore, type StageScene } from "@/components/visualization";
 import { BlendRow } from "./blend-row";
-import { IngredientPicker } from "./ingredient-picker";
-import { cn } from "@/lib/cn";
+import { BottleShelf } from "./bottle-shelf";
+import { LabFilm } from "./lab-film";
+import { MAX_QUANTITY, OrderPanel, type BudgetEffect } from "./order-panel";
+import { useBlend } from "./use-blend";
 
 export interface LabEditTarget {
   cartItemId: string;
@@ -38,22 +38,7 @@ interface LabCart {
   budgetCents: number | null;
 }
 
-const MAX_NAME = 40;
-const MAX_QTY = 10;
-
-function toItem(ingredient: LabIngredient, pct = 0, locked = false): BlendItem {
-  return { ingredientId: ingredient.id, pct, locked, minPct: ingredient.minPct, maxPct: Math.max(ingredient.minPct, Math.min(ingredient.maxPct, ingredient.stockMaxPct)) };
-}
-
-export function LabClient({
-  ingredients,
-  savedProfile,
-  maxIngredients,
-  basePriceCents,
-  edit,
-  startFromDna,
-  cart,
-}: {
+interface Props {
   ingredients: LabIngredient[];
   savedProfile: ScentProfile | null;
   maxIngredients: number;
@@ -61,124 +46,73 @@ export function LabClient({
   edit: LabEditTarget | null;
   startFromDna: boolean;
   cart: LabCart;
-}) {
-  const router = useRouter();
-  const hydrated = useHydrated();
-  const localProfile = useScentStore((s) => s.profile);
-  const dnaProfile = savedProfile ?? (hydrated ? localProfile : null);
-  const byId = useMemo(() => new Map(ingredients.map((i) => [i.id, i])), [ingredients]);
+}
 
-  const [items, setItems] = useState<BlendItem[]>(() =>
-    edit ? edit.components.flatMap((c) => (byId.get(c.ingredientId) ? [toItem(byId.get(c.ingredientId)!, c.pct)] : [])) : [],
-  );
+/** The Scent Lab: one 3D station filling the page, with the blend and its order written beside it. */
+export function LabClient({ ingredients, savedProfile, maxIngredients, basePriceCents, edit, startFromDna, cart }: Props) {
+  const router = useRouter();
+  const sectionRef = useRef<HTMLElement>(null);
+  const hydrated = useHydrated();
+  const localProfile = useScentStore((state) => state.profile);
+  const dnaProfile = savedProfile ?? (hydrated ? localProfile : null);
+
   const [name, setName] = useState(edit?.name ?? "");
   const [quantity, setQuantity] = useState(edit?.quantity ?? 1);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [lastAdded, setLastAdded] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const suggestName = useCallback((suggestion: string) => setName((current) => current || suggestion), []);
+  const blend = useBlend({ ingredients, maxIngredients, initial: edit?.components ?? [], onSuggestName: suggestName });
+  const { items, components, generate } = blend;
+
   const generatedOnce = useRef(false);
-
-  const say = (message: string | undefined | null) => setNotice(message ?? null);
-
-  // ---- Recipe generation from ScentDNA ------------------------------------------------------
-  const generate = useCallback(
-    (profile: ScentProfile, announce = true) => {
-      const recipe = generateRecipe(
-        profile,
-        ingredients.map((i) => ({ id: i.id, name: i.name, profile: i.profile, minPct: i.minPct, maxPct: i.maxPct, premiumCents: i.premiumCents, stockMaxPct: i.stockMaxPct, active: true })),
-        { maxIngredients },
-      );
-      if (!recipe) {
-        say("We couldn't build a recipe from current stock. Try choosing ingredients yourself.");
-        return;
-      }
-      setItems(recipe.components.map((c) => toItem(byId.get(c.ingredientId)!, c.pct)));
-      const lead = dominantDimensions(profile, 1)[0];
-      setName((current) => current || `My ${lead.label} Signature`);
-      if (announce) say(`Recipe generated from your ScentDNA: ${Math.round(recipe.compatibility)}% match.`);
-    },
-    [ingredients, maxIngredients, byId],
-  );
-
   useEffect(() => {
     if (generatedOnce.current || edit || !startFromDna || !dnaProfile) return;
     generatedOnce.current = true;
     generate(dnaProfile);
   }, [dnaProfile, startFromDna, edit, generate]);
 
-  // ---- Derived blend data -------------------------------------------------------------------
-  const components = items.map((item) => ({ item, ingredient: byId.get(item.ingredientId)! })).filter((c) => c.ingredient);
-  const profile = components.length ? blendProfile(components.map((c) => ({ profile: c.ingredient.profile, weight: c.item.pct }))) : null;
-  const sorted = [...components].sort((a, b) => b.item.pct - a.item.pct);
-  const description = profile
-    ? describeBlend(sorted.map((c) => ({ name: c.ingredient.name, descriptor: c.ingredient.descriptor, pct: c.item.pct, dominantDimension: c.ingredient.dominant as ScentDimension })), profile)
-    : null;
-  const price = customCandlePrice(basePriceCents, components.map((c) => ({ pct: c.item.pct, premiumCents: c.ingredient.premiumCents })));
+  // ---- What the blend smells like and costs
+  const isEmpty = components.length === 0;
+  const profile = isEmpty ? null : blendProfile(components.map(({ item, ingredient }) => ({ profile: ingredient.profile, weight: item.pct })));
+  const strongestFirst = [...components].sort((a, b) => b.item.pct - a.item.pct);
+  const description =
+    profile &&
+    describeBlend(
+      strongestFirst.map(({ item, ingredient }) => ({ name: ingredient.name, descriptor: ingredient.descriptor, pct: item.pct, dominantDimension: ingredient.dominant as ScentDimension })),
+      profile,
+    );
   const match = profile && dnaProfile ? compatibility(dnaProfile, profile) : null;
+  const price = customCandlePrice(basePriceCents, components.map(({ item, ingredient }) => ({ pct: item.pct, premiumCents: ingredient.premiumCents })));
 
-  const maxQuantityByStock = components.length
-    ? Math.min(MAX_QTY, ...components.map((c) => (c.item.pct > 0 ? Math.floor(c.ingredient.stockPctUnits / c.item.pct) : MAX_QTY)))
-    : MAX_QTY;
-
+  // ---- Whether it can be bought
+  const maxQuantity = Math.min(MAX_QUANTITY, ...components.filter(({ item }) => item.pct > 0).map(({ item, ingredient }) => Math.floor(ingredient.stockPctUnits / item.pct)));
   const rules = new Map<string, IngredientRule>(
-    components.map((c) => [c.ingredient.id, { id: c.ingredient.id, name: c.ingredient.name, active: true, inStock: c.ingredient.stockPctUnits >= c.item.pct * quantity, minPct: c.ingredient.minPct, maxPct: c.ingredient.maxPct }]),
+    components.map(({ item, ingredient }) => [
+      ingredient.id,
+      { id: ingredient.id, name: ingredient.name, active: true, inStock: ingredient.stockPctUnits >= item.pct * quantity, minPct: ingredient.minPct, maxPct: ingredient.maxPct },
+    ]),
   );
-  const validation = validateBlend(items.map((i) => ({ ingredientId: i.ingredientId, pct: i.pct })), rules, maxIngredients);
-  const nameError = name.trim().length === 0 ? "Give your blend a name." : name.trim().length > MAX_NAME ? `Keep the name under ${MAX_NAME} characters.` : null;
-  const blockers = [...validation.errors, ...(components.length && nameError ? [nameError] : [])];
-  const quantityLimited = quantity > maxQuantityByStock;
-
-  const budget = useMemo(() => {
+  const validation = validateBlend(items.map(({ ingredientId, pct }) => ({ ingredientId, pct })), rules, maxIngredients);
+  const problems = [
+    ...(quantity > maxQuantity ? [`Only ${maxQuantity} can be made with current stock.`] : []),
+    ...validation.errors,
+    ...(name.trim() ? [] : ["Give your blend a name."]),
+  ];
+  const budget = useMemo((): BudgetEffect | null => {
     if (!cart.budgetCents) return null;
-    const addition: PricedLine = { productId: null, unitPriceCents: price.totalCents, quantity };
-    const now = new Date();
-    const base = { lines: cart.lines, promotion: cart.promotion, fulfillment: cart.fulfillment, settings: cart.pricing, now };
+    const base = { lines: cart.lines, promotion: cart.promotion, fulfillment: cart.fulfillment, settings: cart.pricing, now: new Date() };
     const before = computeOrderTotals(base).totalCents;
-    const after = computeOrderTotals({ ...base, lines: [...cart.lines, addition] }).totalCents;
-    return { cost: after - before, after, remaining: cart.budgetCents - after, fits: after <= cart.budgetCents };
+    const after = computeOrderTotals({ ...base, lines: [...cart.lines, { productId: null, unitPriceCents: price.totalCents, quantity }] }).totalCents;
+    return { costCents: after - before, remainingCents: cart.budgetCents - after };
   }, [cart, price.totalCents, quantity]);
 
-  // ---- Editing actions ----------------------------------------------------------------------
-  const onAdd = (ingredient: LabIngredient) => {
-    const result = addIngredient(items, { ingredientId: ingredient.id, minPct: ingredient.minPct, maxPct: toItem(ingredient).maxPct }, maxIngredients);
-    if (result.ok) {
-      setItems(result.items);
-      setLastAdded(ingredient.id);
-    }
-    say(result.ok ? (result.message ?? `${ingredient.name} added.`) : result.message);
-  };
-  const onRemove = (index: number) => {
-    const removed = byId.get(items[index].ingredientId)?.name;
-    const result = removeIngredient(items, index);
-    setItems(result.items);
-    say(result.message ?? `${removed} removed.`);
-  };
-  const onChangePct = (index: number, value: number) => {
-    const result = setProportion(items, index, value);
-    if (result.ok) setItems(result.items);
-    say(result.message ?? null);
-  };
-  const onToggleLock = (index: number) => {
-    const next = toggleLock(items, index);
-    setItems(next);
-    say(`${byId.get(items[index].ingredientId)?.name} ${next[index].locked ? "locked" : "unlocked"}.`);
-  };
   const reset = () => {
-    setItems([]);
+    blend.clear();
     setName("");
     setQuantity(1);
-    say("Blend cleared.");
   };
-
-  const submit = () => {
-    if (blockers.length || quantityLimited) return;
+  const submit = () =>
     start(async () => {
-      const result = await saveCustomBlendAction({
-        name: name.trim(),
-        components: items.map((i) => ({ ingredientId: i.ingredientId, pct: i.pct })),
-        quantity,
-        cartItemId: edit?.cartItemId ?? null,
-      });
+      const result = await saveCustomBlendAction({ name: name.trim(), components: items.map(({ ingredientId, pct }) => ({ ingredientId, pct })), quantity, cartItemId: edit?.cartItemId ?? null });
       if (!result.ok) {
         toast.error(result.error);
         return;
@@ -187,150 +121,111 @@ export function LabClient({
       if (edit) router.push("/cart");
       else router.refresh();
     });
-  };
 
-  const stageComponents = sorted.map((c) => ({ id: c.ingredient.id, name: c.ingredient.name, color: c.ingredient.color, pct: c.item.pct }));
+  // ---- The scene
+  const wide = useMediaQuery(SHELF_WINDOW);
+  const { arrivedKind, unavailable } = useStageStore();
+  // Pinned buttons are placed from the corner of the whole stage, so nothing around them may be positioned.
+  const pinned = wide && !unavailable;
+  const labels = useMemo(() => new Map<string, HTMLElement>(), []);
+  const [activeKey, setActiveKey] = useState<string | null>(null);
+  const waxColor = blendColor(components.map(({ item, ingredient }) => ({ color: ingredient.color, pct: item.pct })));
+  const hasBlend = !isEmpty;
+  useStageLeavesWith(sectionRef, { sceneMovesItself: !wide });
+  useStageScene(useMemo((): StageScene => ({ kind: "lab", waxColor, pours: blend.pours, hasBlend, activeKey, labels }), [waxColor, blend.pours, hasBlend, activeKey, labels]));
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(340px,1fr)] lg:gap-10">
-      {/* ---------------- Workspace (about two thirds) ---------------- */}
-      <div className="min-w-0 space-y-8">
-        <LabStage components={stageComponents} name={name.trim() || "Your blend"} />
-
-        <section aria-labelledby="blend-heading">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="blend-heading" className="font-display text-2xl text-plum">
-              Your blend <span className="tabular align-middle font-sans text-sm font-medium text-ink-muted">{items.length} of {maxIngredients}</span>
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {dnaProfile ? (
-                <Button size="sm" variant="tertiary" onClick={() => generate(dnaProfile)}>
-                  <Wand2 className="size-4" aria-hidden /> {items.length ? "Regenerate from ScentDNA" : "Generate from ScentDNA"}
-                </Button>
-              ) : (
-                <ButtonLink size="sm" variant="tertiary" href="/scentdna">
-                  <Sparkles className="size-4" aria-hidden /> Take ScentDNA for a recipe
-                </ButtonLink>
-              )}
-              {items.length > 0 && (
-                <Button size="sm" variant="ghost" onClick={reset}>
-                  <RotateCcw className="size-4" aria-hidden /> Reset
-                </Button>
-              )}
-            </div>
-          </div>
-
-          <p className="mt-2 min-h-5 text-sm text-amethyst-dark" role="status" aria-live="polite">{notice}</p>
-
-          {items.length === 0 ? (
-            <div className="mt-3 rounded-xl border border-dashed border-line-strong px-6 py-10 text-center">
-              <p className="font-semibold">Start with an ingredient below</p>
-              <p className="mx-auto mt-1 max-w-sm text-sm text-ink-muted">Pick up to {maxIngredients} oils. The first takes the whole blend; each new one gets an equal share you can then adjust.</p>
-            </div>
-          ) : (
-            <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
-              {items.map((item, index) => {
-                const ingredient = byId.get(item.ingredientId);
-                if (!ingredient) return null;
-                return (
-                  <BlendRow
-                    key={item.ingredientId}
-                    item={item}
-                    ingredient={ingredient}
-                    onlyOne={items.length === 1}
-                    highlight={lastAdded === item.ingredientId}
-                    onChange={(value) => onChangePct(index, value)}
-                    onToggleLock={() => onToggleLock(index)}
-                    onRemove={() => onRemove(index)}
-                  />
-                );
-              })}
-            </ul>
-          )}
-        </section>
-
-        <IngredientPicker ingredients={ingredients} selectedIds={items.map((i) => i.ingredientId)} full={items.length >= maxIngredients} maxIngredients={maxIngredients} onAdd={onAdd} />
+    <section ref={sectionRef} aria-label="Scent Lab station" className="relative -mt-[4.5rem] overflow-x-clip shelf:grid shelf:min-h-dvh">
+      {/* What sits on the scene itself. On wide windows it stays put while a long order column scrolls. */}
+      <div className="flex h-[68dvh] flex-col pt-[4.5rem] md:h-[88dvh] shelf:sticky shelf:top-0 shelf:col-start-1 shelf:row-start-1 shelf:h-dvh">
+        <StagePoster className="absolute inset-x-0 top-[4.5rem] shelf:bottom-0 shelf:right-[26%]">
+          <LabFilm className="h-auto w-full shelf:h-full shelf:object-cover" />
+        </StagePoster>
+        <div className="relative mx-auto w-full max-w-[1400px] px-5 pt-2 md:px-10 shelf:pt-4">
+          <h1 className="display-lg text-ink">{edit ? "Edit your blend" : "Scent Lab"}</h1>
+          <p className="mt-2 max-w-[22rem] text-ink-muted shelf:max-w-[17rem]">Pick a bottle and it pours. Up to {maxIngredients} oils make one candle.</p>
+        </div>
+        {pinned && arrivedKind !== "lab" && (
+          <p className="fade-in absolute inset-x-0 top-[58%] text-center text-ink-muted" style={{ animationDelay: "2s", animationFillMode: "both" }}>
+            Setting the table
+          </p>
+        )}
+        <div className={cn("mt-auto shelf:mb-10", pinned && (arrivedKind === "lab" ? "opacity-100 transition-opacity delay-150 duration-500" : "opacity-0"), !pinned && "relative mx-auto w-full max-w-[1400px] shelf:pl-10 shelf:pr-[23rem]")}>
+          <BottleShelf
+            ingredients={ingredients}
+            selectedIds={items.map((item) => item.ingredientId)}
+            full={items.length >= maxIngredients}
+            pinned={pinned}
+            labels={labels}
+            onPick={blend.add}
+            onPoint={setActiveKey}
+          />
+        </div>
       </div>
 
-      {/* ---------------- Summary panel (about one third) ---------------- */}
-      <aside id="lab-summary" className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start" aria-label="Blend summary">
-        <div className="rounded-2xl border border-line bg-surface p-6">
-          <Field label="Blend name" error={components.length && nameError && name.length > 0 ? nameError : null} hint={`${name.length}/${MAX_NAME} characters · printed on your label`}>
-            {(p) => <Input {...p} value={name} maxLength={MAX_NAME} onChange={(e) => setName(e.target.value)} placeholder="e.g. Sunday Morning" />}
-          </Field>
+      <div className="pointer-events-none relative mx-auto w-full max-w-[1400px] px-5 pb-16 shelf:col-start-1 shelf:row-start-1 md:px-10 shelf:h-dvh shelf:min-h-[34rem] shelf:max-w-none shelf:px-4 shelf:pb-4 shelf:pt-[4.75rem]">
+        <div className="pointer-events-auto shelf:ml-auto shelf:flex shelf:max-h-full shelf:w-[19rem] shelf:flex-col shelf:rounded-2xl shelf:bg-surface shelf:p-4">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="display-md whitespace-nowrap text-ink shelf:text-[2rem]">
+              Your blend <span className="tabular align-middle font-sans text-sm font-medium tracking-normal text-ink-muted">{items.length} of {maxIngredients}</span>
+            </h2>
+            {hasBlend && (
+              <Button size="sm" variant="ghost" onClick={reset}>
+                <RotateCcw className="size-4" aria-hidden /> Reset
+              </Button>
+            )}
+          </div>
+          <p className="mt-1 min-h-5 text-sm text-rose-deep" role="status" aria-live="polite">{blend.notice}</p>
 
-          <div className="mt-6 grid grid-cols-[120px_1fr] items-center gap-5">
-            {profile ? <ProfilePetals profile={profile} compareTo={dnaProfile} labels={false} className="w-full" /> : <div className="aspect-square rounded-full border border-dashed border-line-strong" aria-hidden />}
-            <div>
-              {match !== null ? (
-                <>
-                  <p className="text-xs font-medium text-ink-muted">ScentDNA match</p>
-                  <p className="tabular font-display text-4xl text-plum" data-testid="lab-match">{Math.round(match)}%</p>
-                  <p className="mt-1 text-xs text-ink-subtle">Dashed outline shows your profile.</p>
-                </>
+          {/* The oils scroll if a window is very short; naming and buying always stay in view below them. */}
+          <div className="min-h-0 shelf:-mx-2 shelf:overflow-y-auto shelf:px-2" data-lenis-prevent>
+            <ul>
+              {components.map((component) => (
+                <BlendRow
+                  key={component.ingredient.id}
+                  component={component}
+                  onlyOne={items.length === 1}
+                  onChange={(value) => blend.setShare(component.index, value)}
+                  onToggleLock={() => blend.lock(component.index)}
+                  onRemove={() => blend.remove(component.index)}
+                />
+              ))}
+            </ul>
+            {description && <p className="mt-2 text-sm leading-relaxed text-ink-muted" data-testid="lab-description">{description}</p>}
+
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+              {match !== null && <p className="tabular text-sm font-semibold text-ink" data-testid="lab-match">{Math.round(match)}% ScentDNA match</p>}
+              {dnaProfile ? (
+                <Button size="sm" variant={isEmpty ? "secondary" : "ghost"} onClick={() => generate(dnaProfile)}>
+                  <Wand2 className="size-4" aria-hidden /> {isEmpty ? "Pour my ScentDNA recipe" : "Use my recipe"}
+                </Button>
               ) : (
-                <p className="text-sm text-ink-muted">{dnaProfile ? "Add an ingredient to see your match." : "Take ScentDNA to see how well this blend suits you."}</p>
+                isEmpty && (
+                  <ButtonLink size="sm" variant="secondary" href="/scentdna">
+                    <Sparkles className="size-4" aria-hidden /> Take ScentDNA for a recipe
+                  </ButtonLink>
+                )
               )}
             </div>
           </div>
 
-          {description && <p className="mt-5 text-sm leading-relaxed text-ink-muted" data-testid="lab-description">{description}</p>}
-
-          <dl className="tabular mt-6 space-y-2 border-t border-line pt-5 text-sm">
-            <div className="flex justify-between"><dt className="text-ink-muted">Hand-poured 8 oz candle</dt><dd>{formatCents(price.basePriceCents)}</dd></div>
-            <div className="flex justify-between"><dt className="text-ink-muted">Ingredient premium</dt><dd>{price.premiumCents ? formatCents(price.premiumCents) : "Included"}</dd></div>
-            <div className="flex justify-between border-t border-line pt-2 text-base font-semibold"><dt>Price per candle</dt><dd data-testid="lab-price">{formatCents(price.totalCents)}</dd></div>
-          </dl>
-
-          <div className="mt-5 flex items-center justify-between gap-4">
-            <span className="text-sm font-medium" id="qty-label">Quantity</span>
-            <div className="flex items-center rounded-full border border-line-strong" role="group" aria-labelledby="qty-label">
-              <button type="button" className="grid size-9 place-items-center rounded-full text-ink-muted hover:text-plum disabled:opacity-40" onClick={() => setQuantity((q) => Math.max(1, q - 1))} disabled={quantity <= 1} aria-label="Decrease quantity"><Minus className="size-4" /></button>
-              <span className="tabular w-8 text-center text-sm font-semibold" aria-live="polite">{quantity}</span>
-              <button type="button" className="grid size-9 place-items-center rounded-full text-ink-muted hover:text-plum disabled:opacity-40" onClick={() => setQuantity((q) => Math.min(MAX_QTY, q + 1))} disabled={quantity >= Math.max(1, Math.min(MAX_QTY, maxQuantityByStock))} aria-label="Increase quantity"><Plus className="size-4" /></button>
-            </div>
-          </div>
-          {components.length > 0 && maxQuantityByStock < MAX_QTY && (
-            <p className="mt-2 text-xs text-warning">Current oil stock supports up to {maxQuantityByStock} of this blend.</p>
+          {hasBlend && (
+            <OrderPanel
+              name={name}
+              onName={setName}
+              price={price}
+              quantity={quantity}
+              onQuantity={setQuantity}
+              maxQuantity={maxQuantity}
+              budget={budget}
+              problems={problems}
+              editing={edit !== null}
+              pending={pending}
+              onSubmit={submit}
+            />
           )}
-
-          {budget && components.length > 0 && (
-            <div className={cn("mt-5 rounded-lg px-4 py-3 text-sm", budget.fits ? "bg-success-soft text-success" : "bg-warning-soft text-warning")}>
-              {budget.fits
-                ? <>Fits your budget. Adds about <strong className="tabular">{formatCents(budget.cost)}</strong>; <span className="tabular">{formatCents(budget.remaining)}</span> left.</>
-                : <>Adds about <strong className="tabular">{formatCents(budget.cost)}</strong>, which is <span className="tabular">{formatCents(-budget.remaining)}</span> over your budget.</>}
-            </div>
-          )}
-
-          {components.length > 0 && (blockers.length > 0 || quantityLimited) && (
-            <ul className="mt-5 space-y-1.5 text-sm text-danger" aria-live="polite">
-              {(quantityLimited ? [`Only ${maxQuantityByStock} can be made with current stock.`, ...blockers] : blockers).slice(0, 3).map((error) => (
-                <li key={error} className="flex gap-2"><AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />{error}</li>
-              ))}
-            </ul>
-          )}
-
-          <Button size="lg" className="mt-6 w-full" onClick={submit} loading={pending} disabled={components.length === 0 || blockers.length > 0 || quantityLimited}>
-            <ShoppingBag className="size-4" aria-hidden /> {edit ? "Update in cart" : "Add to cart"} · <span className="tabular">{formatCents(price.totalCents * quantity)}</span>
-          </Button>
-          <Link href="/cart" className="mt-3 flex items-center justify-center gap-1 text-sm font-medium text-ink-muted hover:text-plum">
-            View cart <ArrowRight className="size-3.5" aria-hidden />
-          </Link>
         </div>
-        <p className="mt-4 px-2 text-xs leading-relaxed text-ink-subtle">
-          Every custom candle is poured in our soy wax blend at an 8% fragrance load. Proportions and prices are checked again when you check out.
-        </p>
-      </aside>
-
-      {components.length > 0 && (
-        <div className="sticky bottom-0 z-[var(--z-sticky)] -mx-5 flex items-center justify-between gap-4 border-t border-line bg-ivory/95 px-5 py-3 backdrop-blur lg:hidden">
-          <div className="text-sm">
-            <p className="tabular font-semibold">{formatCents(price.totalCents)} <span className="font-normal text-ink-muted">per candle</span></p>
-            {match !== null && <p className="tabular text-xs text-ink-muted">{Math.round(match)}% ScentDNA match</p>}
-          </div>
-          <ButtonLink href="#lab-summary" size="sm">Review &amp; add</ButtonLink>
-        </div>
-      )}
-    </div>
+      </div>
+    </section>
   );
 }

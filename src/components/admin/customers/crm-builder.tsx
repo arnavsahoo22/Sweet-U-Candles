@@ -112,8 +112,8 @@ export function CrmBuilder({ products, customers, promotions, initialProductId }
             </Field>
             <div className="flex flex-col gap-1.5">
               <div className="flex items-baseline justify-between">
-                <label htmlFor="crm-threshold" className="text-[0.8125rem] font-semibold text-charcoal">Minimum match</label>
-                <output htmlFor="crm-threshold" className="tabular text-sm font-semibold text-plum">{threshold}%</output>
+                <label htmlFor="crm-threshold" className="text-[0.8125rem] font-semibold text-ink">Minimum match</label>
+                <output htmlFor="crm-threshold" className="tabular text-sm font-semibold text-ink">{threshold}%</output>
               </div>
               <input
                 id="crm-threshold"
@@ -134,7 +134,7 @@ export function CrmBuilder({ products, customers, promotions, initialProductId }
           {product && (
             <div className="mt-5">
               <p className="mb-1.5 text-xs text-ink-muted">
-                <span className="font-medium text-charcoal">{product.name}</span> smells{" "}
+                <span className="font-medium text-ink">{product.name}</span> smells{" "}
                 {rankDimensions(product.profile).filter((d) => d.value > 0.05).slice(0, 3).map((d) => `${d.label.toLowerCase()} ${profileToPercentages(product.profile)[d.dimension]}%`).join(", ")}
               </p>
               <ProfileBar profile={product.profile} height={6} />
@@ -144,35 +144,35 @@ export function CrmBuilder({ products, customers, promotions, initialProductId }
           {result && (
             <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
               <div>
-                <h3 className="text-xs font-semibold text-charcoal">Match scores of eligible customers</h3>
+                <h3 className="text-xs font-semibold text-ink">Match scores of eligible customers</h3>
                 <ul className="mt-3 space-y-2" aria-label="Customers by match score">
                   {result.bands.map((band) => (
                     <li key={band.label} className="grid grid-cols-[4.5rem_minmax(0,1fr)_2rem] items-center gap-3 text-xs">
-                      <span className={cn("tabular", band.inAudience ? "font-semibold text-charcoal" : "text-ink-muted")}>{band.label}</span>
+                      <span className={cn("tabular", band.inAudience ? "font-semibold text-ink" : "text-ink-muted")}>{band.label}</span>
                       <span className="h-3 rounded-full bg-panel">
-                        <span className={cn("block h-full rounded-full transition-[width] duration-300", band.inAudience ? "bg-amethyst" : "bg-line-strong")} style={{ width: band.count ? `${Math.max(3, (band.count / maxBand) * 100)}%` : 0 }} />
+                        <span className={cn("block h-full rounded-full transition-[width] duration-300", band.inAudience ? "bg-rose" : "bg-line-strong")} style={{ width: band.count ? `${Math.max(3, (band.count / maxBand) * 100)}%` : 0 }} />
                       </span>
                       <span className="tabular text-right font-medium">{band.count}</span>
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 flex items-center gap-2 text-xs text-ink-muted"><span className="inline-block size-2.5 rounded-full bg-amethyst" aria-hidden /> Bands that reach the {threshold}% minimum</p>
+                <p className="mt-3 flex items-center gap-2 text-xs text-ink-muted"><span className="inline-block size-2.5 rounded-full bg-rose" aria-hidden /> Bands that reach the {threshold}% minimum</p>
               </div>
               <dl className="grid content-start gap-3">
-                <div className="rounded-lg bg-lilac/50 px-4 py-3">
-                  <dt className="text-xs font-medium text-plum">Will receive the campaign</dt>
+                <div className="rounded-lg bg-blush/50 px-4 py-3">
+                  <dt className="text-xs font-medium text-ink">Will receive the campaign</dt>
                   <dd className="mt-1 flex items-baseline gap-2">
-                    <span className="tabular text-2xl font-semibold text-plum" data-testid="crm-audience-count">{audienceCount}</span>
+                    <span className="tabular text-2xl font-semibold text-ink" data-testid="crm-audience-count">{audienceCount}</span>
                     <span className="text-xs text-ink-muted">{result.averageScore === null ? "customers" : `customers · ${roundScore(result.averageScore)}% average match`}</span>
                   </dd>
                 </div>
                 <div>
-                  <dt className="flex items-center gap-1.5 text-xs font-semibold text-charcoal"><ShieldCheck className="size-3.5 text-success" aria-hidden /> Always left out</dt>
+                  <dt className="flex items-center gap-1.5 text-xs font-semibold text-ink"><ShieldCheck className="size-3.5 text-success" aria-hidden /> Always left out</dt>
                   <dd>
                     <ul className="mt-2 divide-y divide-line text-xs">
                       {(Object.keys(EXCLUSION_LABELS) as (keyof typeof EXCLUSION_LABELS)[]).map((key) => (
                         <li key={key} className="flex items-center justify-between gap-3 py-2">
-                          <span><span className="block font-medium text-charcoal">{EXCLUSION_LABELS[key].label}</span><span className="block text-ink-subtle">{EXCLUSION_LABELS[key].hint}</span></span>
+                          <span><span className="block font-medium text-ink">{EXCLUSION_LABELS[key].label}</span><span className="block text-ink-subtle">{EXCLUSION_LABELS[key].hint}</span></span>
                           <span className="tabular font-semibold" data-testid={`crm-excluded-${key}`}>{result.excluded[key]}</span>
                         </li>
                       ))}
@@ -193,7 +193,7 @@ export function CrmBuilder({ products, customers, promotions, initialProductId }
               <tbody>
                 {result!.audience.slice(0, PREVIEW_ROWS).map((c) => (
                   <tr key={c.userId} className="border-b border-line last:border-0">
-                    <td className={td}><Link href={`/admin/customers/${c.userId}`} className="font-medium hover:text-plum hover:underline">{c.name}</Link><span className="block text-xs text-ink-subtle">{c.email}</span></td>
+                    <td className={td}><Link href={`/admin/customers/${c.userId}`} className="font-medium hover:text-ink hover:underline">{c.name}</Link><span className="block text-xs text-ink-subtle">{c.email}</span></td>
                     <td className={`${td} tabular text-right`}>{c.orderCount}</td>
                     <td className={`${td} tabular text-right`}>{formatCents(c.totalSpentCents)}</td>
                     <td className={`${td} tabular text-right font-semibold`}>{roundScore(c.score)}%</td>
@@ -213,7 +213,7 @@ export function CrmBuilder({ products, customers, promotions, initialProductId }
             <div className="flex flex-wrap items-center gap-1.5" aria-label="Insert placeholder">
               <span className="mr-1 text-xs text-ink-muted">Insert</span>
               {PLACEHOLDERS.map((token) => (
-                <button key={token} type="button" onClick={() => insert(token)} className="rounded-full border border-line-strong px-2.5 py-1 font-mono text-[11px] text-charcoal hover:border-amethyst hover:text-plum">{token}</button>
+                <button key={token} type="button" onClick={() => insert(token)} className="rounded-full border border-line-strong px-2.5 py-1 font-mono text-[11px] text-ink hover:border-rose hover:text-ink">{token}</button>
               ))}
             </div>
             <Field label="Promotion" optional error={fieldErrors.promotionId} hint={promotion ? describeDiscount(promotion) : "Attach a code to give recipients a reason to order."}>
@@ -225,12 +225,12 @@ export function CrmBuilder({ products, customers, promotions, initialProductId }
               )}
             </Field>
             {promotion && !usesCode && (
-              <p className="text-xs text-ink-muted">Recipients will not see the code unless the message includes <button type="button" className="font-mono text-plum underline" onClick={() => insert("{code}")}>{"{code}"}</button>.</p>
+              <p className="text-xs text-ink-muted">Recipients will not see the code unless the message includes <button type="button" className="font-mono text-ink underline" onClick={() => insert("{code}")}>{"{code}"}</button>.</p>
             )}
 
             <div className="rounded-lg border border-line bg-canvas p-4">
               <p className="text-xs text-ink-subtle">{sample ? <>Preview for <span className="font-medium text-ink-muted">{sample.name}</span></> : "Preview"}</p>
-              <p className="mt-2 text-sm font-semibold text-charcoal">{render(subject)}</p>
+              <p className="mt-2 text-sm font-semibold text-ink">{render(subject)}</p>
               <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink-muted" data-testid="crm-preview">{render(message)}</p>
             </div>
 

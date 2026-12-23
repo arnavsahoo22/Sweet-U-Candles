@@ -10,13 +10,13 @@ const base =
   "inline-flex items-center justify-center gap-2 font-medium whitespace-nowrap select-none transition-[background-color,color,border-color,box-shadow,transform] duration-200 ease-[var(--ease-out-quart)] disabled:pointer-events-none disabled:opacity-50 active:translate-y-px";
 
 const variants: Record<Variant, string> = {
-  // Brand-board pill buttons: Primary (amethyst), Secondary (outlined), Tertiary (lilac).
-  primary: "rounded-full bg-amethyst text-white hover:bg-amethyst-dark shadow-[0_1px_0_rgb(255_255_255/0.15)_inset]",
-  secondary: "rounded-full border border-amethyst text-amethyst-dark bg-transparent hover:bg-lilac-soft",
-  tertiary: "rounded-full bg-lilac text-plum hover:bg-[#e2d1df]",
-  ghost: "rounded-md text-charcoal hover:bg-lilac-soft",
-  quiet: "rounded-md border border-line bg-surface text-charcoal hover:border-line-strong hover:bg-canvas",
-  danger: "rounded-full bg-danger text-white hover:bg-[#8a3131]",
+  // The primary action is the jar's black, so it reads first on any pink.
+  primary: "rounded-full bg-ink text-shell hover:bg-rose-deep",
+  secondary: "rounded-full border border-ink/25 text-ink bg-transparent hover:border-ink hover:bg-surface/60",
+  tertiary: "rounded-full bg-blush text-ink hover:bg-petal/60",
+  ghost: "rounded-md text-ink hover:bg-blush-soft",
+  quiet: "rounded-md border border-line bg-surface text-ink hover:border-line-strong hover:bg-canvas",
+  danger: "rounded-full bg-danger text-white hover:bg-[#862622]",
 };
 
 const sizes: Record<Size, string> = {

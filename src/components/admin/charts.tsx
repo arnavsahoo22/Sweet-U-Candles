@@ -5,9 +5,9 @@ import { Area, AreaChart, CartesianGrid, Line, LineChart, ReferenceLine, Respons
 import { Table2, LineChart as LineIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-const SERIES = "#78506F"; // amethyst
-const GRID = "#ECE5EA";
-const AXIS_TEXT = "#6E6372";
+const SERIES = "#B23768"; // rose
+const GRID = "#F0DBE3";
+const AXIS_TEXT = "#7A5D68";
 
 export interface TimePoint {
   label: string; // axis label, e.g. "Dec 4"
@@ -28,13 +28,13 @@ function ChartTooltip({ active, payload, format }: { active?: boolean; payload?:
   const row = payload[0].payload as { fullLabel?: string };
   return (
     <div className="rounded-lg border border-line bg-surface px-3 py-2 text-xs shadow-[var(--shadow-lift)]">
-      <p className="font-semibold text-charcoal">{row.fullLabel}</p>
+      <p className="font-semibold text-ink">{row.fullLabel}</p>
       {payload
         .filter((p) => p.value !== null && p.value !== undefined)
         .map((p) => (
           <p key={p.dataKey} className="tabular mt-0.5 text-ink-muted">
             {payload.length > 1 && <span>{p.name}: </span>}
-            <span className="font-semibold text-charcoal">{format(p.value)}</span>
+            <span className="font-semibold text-ink">{format(p.value)}</span>
           </p>
         ))}
     </div>
@@ -45,10 +45,10 @@ function ChartTooltip({ active, payload, format }: { active?: boolean; payload?:
 function ViewToggle({ table, onChange }: { table: boolean; onChange: (table: boolean) => void }) {
   return (
     <div className="inline-flex rounded-md border border-line bg-panel p-0.5" role="group" aria-label="Display as">
-      <button type="button" onClick={() => onChange(false)} aria-pressed={!table} className={cn("rounded p-1.5", !table ? "bg-surface text-plum shadow-sm" : "text-ink-subtle hover:text-charcoal")} aria-label="Chart view">
+      <button type="button" onClick={() => onChange(false)} aria-pressed={!table} className={cn("rounded p-1.5", !table ? "bg-surface text-ink shadow-sm" : "text-ink-subtle hover:text-ink")} aria-label="Chart view">
         <LineIcon className="size-3.5" aria-hidden />
       </button>
-      <button type="button" onClick={() => onChange(true)} aria-pressed={table} className={cn("rounded p-1.5", table ? "bg-surface text-plum shadow-sm" : "text-ink-subtle hover:text-charcoal")} aria-label="Table view">
+      <button type="button" onClick={() => onChange(true)} aria-pressed={table} className={cn("rounded p-1.5", table ? "bg-surface text-ink shadow-sm" : "text-ink-subtle hover:text-ink")} aria-label="Table view">
         <Table2 className="size-3.5" aria-hidden />
       </button>
     </div>
@@ -84,7 +84,7 @@ export function TrendChart({ data, kind = "money", height = 260, title, valueLab
               <CartesianGrid vertical={false} stroke={GRID} />
               <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: GRID }} tick={{ fill: AXIS_TEXT, fontSize: 11 }} minTickGap={24} />
               <YAxis tickLine={false} axisLine={false} tick={{ fill: AXIS_TEXT, fontSize: 11 }} width={52} tickFormatter={(v: number) => compact(v, money)} allowDecimals={false} />
-              <Tooltip content={<ChartTooltip format={format} />} cursor={{ stroke: "#BD8FAF", strokeWidth: 1 }} />
+              <Tooltip content={<ChartTooltip format={format} />} cursor={{ stroke: "#E8A0BB", strokeWidth: 1 }} />
               <Area type="linear" dataKey="value" name={valueLabel} stroke={SERIES} strokeWidth={2} fill="url(#trendFill)" activeDot={{ r: 4, strokeWidth: 2, stroke: "#fff", fill: SERIES }} isAnimationActive={false} />
             </AreaChart>
           </ResponsiveContainer>
@@ -110,9 +110,9 @@ export function ForecastChart({ data, todayLabel, height = 280, showBacktest = f
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <ul className="flex flex-wrap items-center gap-4 text-xs text-ink-muted" aria-label="Legend">
-          <li className="flex items-center gap-1.5"><span className="h-0.5 w-5 rounded bg-amethyst" aria-hidden /> Actual weekly units</li>
-          <li className="flex items-center gap-1.5"><span className="w-5 border-t-2 border-dashed border-amethyst" aria-hidden /> Forecast</li>
-          {showBacktest && <li className="flex items-center gap-1.5"><span className="w-5 border-t-2 border-dotted border-amber-dark" aria-hidden /> Backtest prediction</li>}
+          <li className="flex items-center gap-1.5"><span className="h-0.5 w-5 rounded bg-rose" aria-hidden /> Actual weekly units</li>
+          <li className="flex items-center gap-1.5"><span className="w-5 border-t-2 border-dashed border-rose" aria-hidden /> Forecast</li>
+          {showBacktest && <li className="flex items-center gap-1.5"><span className="w-5 border-t-2 border-dotted border-oak-deep" aria-hidden /> Backtest prediction</li>}
         </ul>
         <ViewToggle table={table} onChange={setTable} />
       </div>
@@ -143,10 +143,10 @@ export function ForecastChart({ data, todayLabel, height = 280, showBacktest = f
               <CartesianGrid vertical={false} stroke={GRID} />
               <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: GRID }} tick={{ fill: AXIS_TEXT, fontSize: 11 }} minTickGap={20} />
               <YAxis tickLine={false} axisLine={false} tick={{ fill: AXIS_TEXT, fontSize: 11 }} width={36} allowDecimals={false} />
-              <Tooltip content={<ChartTooltip format={fmt} />} cursor={{ stroke: "#BD8FAF", strokeWidth: 1 }} />
+              <Tooltip content={<ChartTooltip format={fmt} />} cursor={{ stroke: "#E8A0BB", strokeWidth: 1 }} />
               <ReferenceLine x={todayLabel} stroke={AXIS_TEXT} strokeDasharray="6 4" strokeWidth={1.5} label={{ value: "This week", position: "insideTopRight", fill: AXIS_TEXT, fontSize: 11 }} />
               <Line type="linear" dataKey="actual" name="Actual" stroke={SERIES} strokeWidth={2} dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: "#fff" }} connectNulls={false} isAnimationActive={false} />
-              {showBacktest && <Line type="linear" dataKey="backtest" name="Backtest" stroke="#8A6232" strokeWidth={1.5} strokeDasharray="2 3" dot={false} isAnimationActive={false} />}
+              {showBacktest && <Line type="linear" dataKey="backtest" name="Backtest" stroke="#8A5429" strokeWidth={1.5} strokeDasharray="2 3" dot={false} isAnimationActive={false} />}
               <Line type="linear" dataKey="forecast" name="Forecast" stroke={SERIES} strokeWidth={2} strokeDasharray="6 5" dot={{ r: 3, fill: SERIES, stroke: "#fff", strokeWidth: 2 }} isAnimationActive={false} />
             </LineChart>
           </ResponsiveContainer>

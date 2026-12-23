@@ -1,9 +1,10 @@
 # Models
 
-Reserved for 3D assets. Nothing here is loaded yet; the app uses 2D renderers until the
-models are added.
+Exported from Blender and drawn live in the browser.
 
-- `candle.glb`: the Blender candle export, with separate meshes for lid, label, wick, wax and container.
-- `fragrance/<ingredient>.glb`: optional models per Scent Lab ingredient, e.g. `vanilla.glb`.
+- `candle-rig.glb`: the candle, with separate lid, label, wick, wax and jar.
+- `cabinet/`: one floor of the scent cabinet, and a set of props for each fragrance family.
+- `lab-station.glb`: the Scent Lab's table, vessel and one bottle per oil.
+- `scentdna.glb`: the ScentDNA strand and shapes.
 
-See `ASSET_INTEGRATION.md` in the project root for the steps.
+`docs/redesign/asset-contract.md` lists the parts and measurements the code relies on.

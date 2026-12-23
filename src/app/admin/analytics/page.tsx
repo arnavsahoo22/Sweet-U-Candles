@@ -56,7 +56,7 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
         actions={
           <nav aria-label="Metric" className="inline-flex flex-wrap rounded-lg border border-line bg-panel p-0.5">
             {METRICS.map((opt) => (
-              <Link key={opt.value} href={href({ metric: opt.value })} scroll={false} aria-current={opt.value === metric.value ? "true" : undefined} className={cn("rounded-md px-3 py-1.5 text-xs font-semibold", opt.value === metric.value ? "bg-surface text-plum shadow-sm" : "text-ink-muted hover:text-charcoal")}>{opt.label}</Link>
+              <Link key={opt.value} href={href({ metric: opt.value })} scroll={false} aria-current={opt.value === metric.value ? "true" : undefined} className={cn("rounded-md px-3 py-1.5 text-xs font-semibold", opt.value === metric.value ? "bg-surface text-ink shadow-sm" : "text-ink-muted hover:text-ink")}>{opt.label}</Link>
             ))}
           </nav>
         }
@@ -103,12 +103,12 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
       <details className="rounded-xl border border-line bg-surface px-5 py-4 text-sm">
         <summary className="cursor-pointer font-semibold">How these numbers are calculated</summary>
         <dl className="mt-3 grid gap-x-8 gap-y-2 text-ink-muted md:grid-cols-2">
-          <div><dt className="font-medium text-charcoal">Gross sales</dt><dd>Item prices × quantities on orders that were not cancelled.</dd></div>
-          <div><dt className="font-medium text-charcoal">Discounts</dt><dd>Promotion codes applied at checkout.</dd></div>
-          <div><dt className="font-medium text-charcoal">Refunds</dt><dd>Simulated partial refunds on orders that were kept. Cancelled orders are left out entirely.</dd></div>
-          <div><dt className="font-medium text-charcoal">Net sales</dt><dd>Gross sales − discounts − refunds. Tax and delivery fees are not revenue.</dd></div>
-          <div><dt className="font-medium text-charcoal">Gross profit and margin</dt><dd>Net sales − cost of goods recorded at purchase; margin = profit ÷ net sales.</dd></div>
-          <div><dt className="font-medium text-charcoal">Comparison</dt><dd>The same number of days immediately before the selected range. Margin change is in percentage points.</dd></div>
+          <div><dt className="font-medium text-ink">Gross sales</dt><dd>Item prices × quantities on orders that were not cancelled.</dd></div>
+          <div><dt className="font-medium text-ink">Discounts</dt><dd>Promotion codes applied at checkout.</dd></div>
+          <div><dt className="font-medium text-ink">Refunds</dt><dd>Simulated partial refunds on orders that were kept. Cancelled orders are left out entirely.</dd></div>
+          <div><dt className="font-medium text-ink">Net sales</dt><dd>Gross sales − discounts − refunds. Tax and delivery fees are not revenue.</dd></div>
+          <div><dt className="font-medium text-ink">Gross profit and margin</dt><dd>Net sales − cost of goods recorded at purchase; margin = profit ÷ net sales.</dd></div>
+          <div><dt className="font-medium text-ink">Comparison</dt><dd>The same number of days immediately before the selected range. Margin change is in percentage points.</dd></div>
         </dl>
       </details>
     </div>

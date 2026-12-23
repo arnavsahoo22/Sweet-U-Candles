@@ -11,6 +11,7 @@ import { customMaterialNeeds, planCancellation } from "@/lib/domain/inventory";
 import { adminCanCancel, canTransition, customerCanCancel, customerCanModify, isFulfillmentStatus, restoresCustomMaterials, STATUS_LABELS } from "@/lib/domain/order-status";
 import type { FulfillmentMethod, OrderStatus } from "@/lib/domain/constants";
 import { applyBps } from "@/lib/domain/money";
+import { storefrontVariant } from "@/lib/domain/storefront";
 import { blendProfile, profileFromRecord } from "@/lib/domain/fragrance";
 import type { CurrentUser } from "./auth";
 
@@ -284,13 +285,14 @@ export async function modifyOrder(
 
 /** Adds the items of a past order back into the cart (custom blends are copied). */
 export async function reorderToCart(orderId: string, userId: string, cartId: string): Promise<{ added: number; skipped: string[] }> {
-  const order = await prisma.order.findUnique({ where: { id: orderId }, include: { items: { include: { variant: { include: { product: true } }, customRecipe: { include: { components: true, profile: true } } } } } });
+  const order = await prisma.order.findUnique({ where: { id: orderId }, include: { items: { include: { variant: { include: { product: { include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } } } } } }, customRecipe: { include: { components: true, profile: true } } } } } });
   if (!order || order.userId !== userId) throw new OrderError("Order not found.");
   let added = 0;
   const skipped: string[] = [];
   for (const item of order.items) {
     if (item.variant) {
-      if (item.variant.product.status !== "PUBLISHED" || !item.variant.active) {
+      // Sizes that are no longer sold cannot be reordered.
+      if (item.variant.product.status !== "PUBLISHED" || storefrontVariant(item.variant.product.variants)?.id !== item.variant.id) {
         skipped.push(item.name);
         continue;
       }

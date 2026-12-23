@@ -14,7 +14,7 @@ export default async function ProductLayout({ children, params }: { children: Re
   const tone = product.status === "PUBLISHED" ? "success" : product.status === "ARCHIVED" ? "warning" : "neutral";
   return (
     <div>
-      <Link href="/admin/products" className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-ink-muted hover:text-plum"><ChevronLeft className="size-4" aria-hidden /> Products</Link>
+      <Link href="/admin/products" className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-ink-muted hover:text-ink"><ChevronLeft className="size-4" aria-hidden /> Products</Link>
       <PageHeader
         title={product.name}
         description={<span className="flex items-center gap-2"><StatusTag tone={tone}>{product.status === "PUBLISHED" ? "Published" : product.status === "DRAFT" ? "Draft (not visible to customers)" : "Archived"}</StatusTag></span>}

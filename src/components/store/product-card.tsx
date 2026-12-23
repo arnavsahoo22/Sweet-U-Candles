@@ -4,99 +4,89 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState, useTransition } from "react";
 import { Plus, Check } from "lucide-react";
-import { CandleIllustration } from "@/components/visualization";
+import { CandleGlow } from "./candle-glow";
 import { addToCartAction } from "@/lib/actions/cart";
 import { toast } from "@/components/ui/toast";
 import { formatCents } from "@/lib/domain/money";
 import { DIMENSION_LABELS, familyToDimension } from "@/lib/domain/constants";
-import { cn } from "@/lib/cn";
+
+/** At or below this many candles, the card says how many are left. */
+const LOW_STOCK = 6;
 
 export interface ProductCardData {
-  id: string;
   slug: string;
+  id: string;
   name: string;
   tagline: string;
   family: string;
-  imagePreset: string;
   imagePath: string | null;
-  fromPriceCents: number;
-  variants: { id: string; label: string; sizeOz: number; priceCents: number; available: number }[];
+  variantId: string;
+  priceCents: number;
+  available: number;
   match: number | null;
   promotionLabel: string | null;
   fitsBudget?: boolean | null;
 }
 
-export function ProductCard({ product, size = "default", priority = false }: { product: ProductCardData; size?: "default" | "feature"; priority?: boolean }) {
+export function ProductCard({ product }: { product: ProductCardData }) {
   const [pending, startTransition] = useTransition();
   const [added, setAdded] = useState(false);
-  const inStock = product.variants.some((v) => v.available > 0);
-  const quickVariant = product.variants.find((v) => v.label === "Classic Jar" && v.available > 0) ?? product.variants.find((v) => v.available > 0);
-  const totalAvailable = product.variants.reduce((s, v) => s + v.available, 0);
-  const sizes = product.variants.map((v) => `${v.sizeOz} oz`).join(" · ");
+  const inStock = product.available > 0;
 
-  const quickAdd = () => {
-    if (!quickVariant) return;
+  const quickAdd = () =>
     startTransition(async () => {
-      const result = await addToCartAction(quickVariant.id, 1);
+      const result = await addToCartAction(product.variantId, 1);
       if (result.ok) {
         toast.success(result.message ?? "Added to cart.");
         setAdded(true);
         setTimeout(() => setAdded(false), 1800);
       } else toast.error(result.error);
     });
-  };
 
   return (
-    <article className="group relative flex flex-col" data-testid="product-card">
-      <Link href={`/shop/${product.slug}`} className="relative block overflow-hidden rounded-[2px] bg-lilac-soft" aria-label={`${product.name}, from ${formatCents(product.fromPriceCents)}`}>
-        <div className={cn("relative flex items-end justify-center px-6 pt-10 transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.03]", size === "feature" ? "aspect-[4/5] md:aspect-auto md:h-full md:min-h-[560px]" : "aspect-[4/5]")}>
-          {product.imagePath ? (
-            <Image src={product.imagePath} alt="" fill sizes="(min-width: 1024px) 33vw, 90vw" className="object-cover" priority={priority} unoptimized />
-          ) : (
-            <CandleIllustration presetKey={product.imagePreset} name={product.name} className={cn("h-auto", size === "feature" ? "w-[78%] max-w-[420px]" : "w-[86%]")} title="" />
-          )}
-        </div>
-        <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
-          {!inStock && <span className="rounded-sm bg-charcoal/85 px-2 py-1 text-[0.6875rem] font-semibold text-white">Sold out</span>}
-          {inStock && totalAvailable <= 6 && <span className="rounded-sm bg-surface/90 px-2 py-1 text-[0.6875rem] font-semibold text-warning">Only {totalAvailable} left</span>}
-          {product.promotionLabel && <span className="rounded-sm bg-amber/95 px-2 py-1 text-[0.6875rem] font-semibold text-plum-deep">{product.promotionLabel}</span>}
+    <article className="group relative flex h-full flex-col" data-testid="product-card">
+      <div className="relative">
+        {product.imagePath ? (
+          <Image src={product.imagePath} alt="" width={720} height={900} sizes="(min-width: 1024px) 33vw, 90vw" className="aspect-[4/5] w-full rounded-2xl object-cover" unoptimized />
+        ) : (
+          <CandleGlow family={product.family} />
+        )}
+        <div className="absolute left-0 top-3 flex flex-col items-start gap-1.5 text-xs font-semibold">
+          {!inStock && <span className="rounded-full bg-ink px-2.5 py-1 text-white">Sold out</span>}
+          {inStock && product.available <= LOW_STOCK && <span className="rounded-full bg-surface px-2.5 py-1 text-warning">Only {product.available} left</span>}
+          {product.promotionLabel && <span className="rounded-full bg-rose px-2.5 py-1 text-white">{product.promotionLabel}</span>}
         </div>
         {product.match !== null && (
-          <span className="tabular absolute right-3 top-3 rounded-sm bg-surface/90 px-2 py-1 text-[0.6875rem] font-semibold text-amethyst-dark" title="ScentDNA compatibility">
+          <span className="tabular absolute right-0 top-3 rounded-full bg-surface px-2.5 py-1 text-xs font-semibold text-rose-deep" title="ScentDNA compatibility">
             {Math.round(product.match)}% match
           </span>
         )}
-      </Link>
-      <div className="mt-4 flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h3 className={cn("font-display leading-tight text-charcoal", size === "feature" ? "text-2xl" : "text-[1.3rem]")}>
-            <Link href={`/shop/${product.slug}`} className="after:absolute after:inset-0 after:content-['']">{product.name}</Link>
-          </h3>
-          <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-ink-muted">{product.tagline}</p>
-          <p className="mt-2 text-xs text-ink-subtle">
-            {DIMENSION_LABELS[familyToDimension(product.family)]} · {sizes}
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-2">
-          <p className="tabular text-[0.9375rem] font-semibold text-charcoal">
-            {product.variants.length > 1 && <span className="mr-1 text-xs font-normal text-ink-subtle">from</span>}
-            {formatCents(product.fromPriceCents)}
-          </p>
-          {product.fitsBudget === false && <p className="text-[0.6875rem] font-medium text-warning">Over budget</p>}
-        </div>
       </div>
-      {quickVariant && (
-        <button
-          type="button"
-          onClick={quickAdd}
-          disabled={pending}
-          className="relative z-10 mt-3 inline-flex h-9 w-fit items-center gap-1.5 rounded-full border border-line-strong px-3.5 text-[0.8125rem] font-medium text-charcoal transition-colors hover:border-amethyst hover:text-amethyst disabled:opacity-60"
-          aria-label={`Quick add ${product.name}, ${quickVariant.label}, to cart`}
-        >
-          {added ? <Check className="size-3.5" aria-hidden /> : <Plus className="size-3.5" aria-hidden />}
-          {added ? "Added" : `Quick add · ${quickVariant.label}`}
-        </button>
-      )}
+      <div className="mt-3 flex items-baseline justify-between gap-4">
+        <h3 className="font-display text-[1.9rem] leading-none text-ink">
+          <Link href={`/shop/${product.slug}`} className="after:absolute after:inset-0 after:content-['']">{product.name}</Link>
+        </h3>
+        <p className="tabular font-semibold text-ink">{formatCents(product.priceCents)}</p>
+      </div>
+      <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-muted">{product.tagline}</p>
+      <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+        <p className="text-sm text-ink-muted">
+          {DIMENSION_LABELS[familyToDimension(product.family)]}
+          {product.fitsBudget === false && <span className="ml-2 font-medium text-warning">Over budget</span>}
+        </p>
+        {inStock && (
+          <button
+            type="button"
+            onClick={quickAdd}
+            disabled={pending}
+            className="relative z-10 inline-flex h-10 items-center gap-1.5 rounded-full border border-ink/20 px-4 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-shell disabled:opacity-60"
+            aria-label={`Quick add ${product.name} to cart`}
+          >
+            {added ? <Check className="size-3.5" aria-hidden /> : <Plus className="size-3.5" aria-hidden />}
+            {added ? "Added" : "Quick add"}
+          </button>
+        )}
+      </div>
     </article>
   );
 }

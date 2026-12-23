@@ -41,11 +41,11 @@ function ToastItem({ item }: { item: Toast }) {
   return (
     <div
       role={item.tone === "error" ? "alert" : "status"}
-      className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm text-charcoal shadow-[var(--shadow-lift)] [animation:toast-in_280ms_var(--ease-out-expo)_both]"
+      className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm text-ink shadow-[var(--shadow-lift)] [animation:toast-in_280ms_var(--ease-out-expo)_both]"
     >
-      <Icon className={cn("mt-0.5 size-4 shrink-0", item.tone === "error" ? "text-danger" : item.tone === "success" ? "text-success" : "text-amethyst")} aria-hidden />
+      <Icon className={cn("mt-0.5 size-4 shrink-0", item.tone === "error" ? "text-danger" : item.tone === "success" ? "text-success" : "text-rose")} aria-hidden />
       <p className="flex-1 leading-snug">{item.message}</p>
-      <button onClick={() => dismiss(item.id)} className="rounded p-0.5 text-ink-subtle hover:text-charcoal" aria-label="Dismiss notification">
+      <button onClick={() => dismiss(item.id)} className="rounded p-0.5 text-ink-subtle hover:text-ink" aria-label="Dismiss notification">
         <X className="size-4" />
       </button>
     </div>

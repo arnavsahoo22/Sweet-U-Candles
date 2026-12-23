@@ -7,11 +7,11 @@ database, and covered by unit tests, browser tests, or a visual check.
 
 | Feature | Status | Notes |
 | --- | --- | --- |
-| Home | Done | Hero with candle illustration, featured candles, ScentDNA and Scent Lab entry points, craftsmanship sequence |
-| Shop | Done | Search, family and price filters, sort, result counts, only published products |
-| Product page | Done | Scent profile, notes, burn details, stock status, interactive 2D viewer (3D slot reserved) |
-| ScentDNA questionnaire | Done | Illustrated questions, keyboard accessible, profile saved to the account, six best matches by the compatibility formula |
-| Scent Lab | Done | About two-thirds workspace and one-third summary, up to 3 oils, automatic balancing, locks, live price, import from ScentDNA, recipe suggestions within budget |
+| Home | Done | A 3D candle that comes apart on scroll and joins the featured candles, then ways into ScentDNA and the Scent Lab |
+| Shop | Done | 3D cabinet with a floor per fragrance family; search, family and price filters, sort, result counts, only published products |
+| Product page | Done | Scent profile, notes, burn details, stock status, 3D candle to turn, zoom and light |
+| ScentDNA questionnaire | Done | Seven questions beside a strand that grows with each answer, keyboard accessible, profile saved to the account, six best matches by the compatibility formula, optional name and email sign-up |
+| Scent Lab | Done | A 3D shelf of oils that pour when picked, up to 3 oils, automatic balancing, locks, live price, import from ScentDNA, recipe suggestions within budget |
 | Cart and checkout | Done | Guest or signed-in, pickup or delivery, promotion codes, simulated card payment, totals recalculated on the server, double-submit protection |
 | Order tracking and receipts | Done | Public tracking by order number, receipt PDF |
 | Account | Done | Profile, saved ScentDNA, order history, cancel while Placed or Confirmed, change details while Placed, marketing consent |
@@ -38,14 +38,14 @@ and Log out sit in the profile menu.
 
 ## 3D
 
-As the specification asked, no 3D is built yet. Each of the four 3D experiences has a finished
-2D or Canvas version behind a typed interface, and `public/models/` reserves the file names.
-`ASSET_INTEGRATION.md` explains how to drop in the models.
+The five main storefront pages run on one shared 3D canvas, with a flat version of each for browsers
+without WebGL. The label on the candle is a placeholder until the final artwork arrives.
+`ASSET_INTEGRATION.md` explains how the scenes work and how to replace a model or the label.
 
 ## Not built, as the specification asked
 
-Chatbot, Gift Box Builder, physical customization, the extra 3D scenes (helix, shelves, order
-inspector, forecasting candles, CRM visuals), production dashboard, component substitution,
+Chatbot, Gift Box Builder, physical customization, the admin's extra 3D scenes (order inspector,
+forecasting candles, CRM visuals), production dashboard, component substitution,
 packaging optimizer, real payments, real email, external AI.
 
 ## Known limitations
@@ -78,7 +78,7 @@ packaging optimizer, real payments, real email, external AI.
   something real to work with.
 - **Smart CRM default threshold is 70%.** At 75% the demo audience was too small to show
   how the tool works.
-- **Admin background:** a near-white surface instead of the storefront's ivory, so tables
+- **Admin background:** a near-white surface instead of the storefront's pink gradient, so tables
   and charts read clearly during long working sessions. The storefront keeps the full brand
   palette.
 - **Charts** use the brand's purple and amber shades with labels, rather than many unrelated

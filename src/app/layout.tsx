@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/montserrat";
-import "@fontsource-variable/playfair-display";
-import "@fontsource-variable/playfair-display/wght-italic.css";
+import "@fontsource-variable/hanken-grotesk";
+import "@fontsource-variable/imbue/standard.css";
 import "./globals.css";
 import { ToastViewport } from "@/components/ui/toast";
 
@@ -12,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#faf7f2",
+  themeColor: "#f8dae4",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

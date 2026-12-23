@@ -19,7 +19,7 @@ export function SubNav({ items, className }: { items: { href: string; label: str
             aria-current={active ? "page" : undefined}
             className={cn(
               "relative -mb-px border-b-2 px-3.5 py-2.5 text-sm font-medium transition-colors duration-150",
-              active ? "border-amethyst text-plum" : "border-transparent text-ink-muted hover:text-charcoal",
+              active ? "border-rose text-ink" : "border-transparent text-ink-muted hover:text-ink",
             )}
           >
             {item.label}
@@ -56,7 +56,7 @@ export function Segmented<T extends string>({
           className={cn(
             "rounded-md font-medium transition-[background-color,color,box-shadow] duration-150",
             size === "sm" ? "px-2.5 py-1 text-xs" : "px-3.5 py-1.5 text-sm",
-            value === option.value ? "bg-surface text-plum shadow-[0_1px_2px_rgb(43_34_48/0.12)]" : "text-ink-muted hover:text-charcoal",
+            value === option.value ? "bg-surface text-ink shadow-[0_1px_2px_rgb(43_34_48/0.12)]" : "text-ink-muted hover:text-ink",
           )}
         >
           {option.label}

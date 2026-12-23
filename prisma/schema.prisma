@@ -88,6 +88,22 @@ model FragranceProfile {
   ingredient  FragranceIngredient?
   recipe      CustomRecipe?
   scentResult ScentDnaResponse?
+  scentLead   ScentLead?
+}
+
+/// Someone who left their details after the ScentDNA quiz, with or without an account.
+model ScentLead {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  name             String
+  personality      String
+  profileId        String    @unique
+  marketingConsent Boolean   @default(false)
+  consentUpdatedAt DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  profile FragranceProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 }
 
 model ScentDnaResponse {

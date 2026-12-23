@@ -26,7 +26,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
 
   return (
     <div>
-      <Link href="/admin/customers" className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-ink-muted hover:text-plum"><ChevronLeft className="size-4" aria-hidden /> Directory</Link>
+      <Link href="/admin/customers" className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-ink-muted hover:text-ink"><ChevronLeft className="size-4" aria-hidden /> Directory</Link>
       <PageHeader title={user.name} description={`Customer since ${formatDate(user.createdAt)}${user.isDemo ? " · demonstration account" : ""}`} />
 
       <KpiStrip
@@ -53,7 +53,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
                     const units = o.items.reduce((s, i) => s + i.quantity, 0);
                     return (
                       <tr key={o.id} className="border-b border-line last:border-0 hover:bg-canvas">
-                        <td className={`${td} whitespace-nowrap`}><Link href={`/admin/orders/${o.id}`} className="font-semibold text-plum hover:underline">{o.number}</Link></td>
+                        <td className={`${td} whitespace-nowrap`}><Link href={`/admin/orders/${o.id}`} className="font-semibold text-ink hover:underline">{o.number}</Link></td>
                         <td className={`${td} whitespace-nowrap text-ink-muted`}>{formatDateTime(o.placedAt)}</td>
                         <td className={`${td} text-ink-muted`}>
                           <span className="line-clamp-1">{o.items.map((i) => i.name).join(", ")}</span>
@@ -120,11 +120,11 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
                 <ProfilePetals profile={profile} labels={false} className="mx-auto w-full max-w-[200px]" />
                 <ProfileLegend profile={profile} className="mt-4" />
                 <p className="mt-4 text-sm leading-relaxed text-ink-muted">{explainProfile(profile)}</p>
-                <h3 className="mt-5 text-xs font-semibold text-charcoal">Best matches</h3>
+                <h3 className="mt-5 text-xs font-semibold text-ink">Best matches</h3>
                 <ul className="mt-2 divide-y divide-line text-sm">
                   {matches.map((m) => (
                     <li key={m.id} className="flex items-center justify-between gap-3 py-2">
-                      <Link href={`/admin/products/${m.id}`} className="hover:text-plum hover:underline">{m.name}</Link>
+                      <Link href={`/admin/products/${m.id}`} className="hover:text-ink hover:underline">{m.name}</Link>
                       <span className="tabular font-semibold">{roundScore(m.match)}%</span>
                     </li>
                   ))}

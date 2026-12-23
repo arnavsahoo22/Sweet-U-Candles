@@ -12,7 +12,7 @@ export const DIMENSION_LABELS: Record<ScentDimension, string> = {
   earthy: "Earthy",
 };
 
-/** Colors used for fragrance-family charts (chosen to stay legible on ivory and white). */
+/** Colors used for fragrance-family charts (chosen to stay legible on pink and white). */
 export const DIMENSION_COLORS: Record<ScentDimension, string> = {
   floral: "#B9729F",
   woody: "#8A5A3C",

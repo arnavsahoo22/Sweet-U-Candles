@@ -1,32 +1,49 @@
 // Typed contracts between application state and visualization renderers.
 //
 // Every visualization receives plain data through these props and reports interaction through
-// callbacks. Today the renderers are SVG / Canvas 2D fallbacks; tomorrow a Three.js renderer can
-// implement the same props without any change to pages, stores, database code or algorithms.
+// callbacks, so a renderer (live 3D, rendered frames, SVG) can be swapped without any change to
+// pages, stores, database code or algorithms.
 
-import type { CandleComponentId } from "@/lib/domain/constants";
+import type { MotionValue } from "motion/react";
+import type { CandleComponentId, Family, ScentDimension } from "@/lib/domain/constants";
+import type { ScentStrand } from "@/lib/domain/scent-strand";
 
 export type CandleVessel = "classic" | "grand" | "tin";
 
-/** 1. Homepage hero + craftsmanship sequence. */
-export interface CandleHeroProps {
-  /** 0 → 1 progress through the hero section (assembled, floating candle). */
-  scrollProgress: number;
-  presetKey: string;
-  /** Optional reduced-motion flag; renderers must avoid continuous motion when true. */
-  reducedMotion?: boolean;
+/**
+ * What a storefront page asks the shared 3D stage to show (see stage/stage-store.ts). Each kind is
+ * drawn by one component in scenes/.
+ */
+export type StageScene = ({ kind: "home" } & HomeSceneProps) | ({ kind: "cabinet" } & CabinetSceneProps) | ({ kind: "product" } & ProductSceneProps) | ({ kind: "lab" } & LabSceneProps) | ({ kind: "scentdna" } & ScentDnaSceneProps);
+
+/** 1. Home: one candle comes apart on scroll, closes, and is joined by the season's others. */
+export interface HomeSceneProps {
+  /** 0 → 1 through the whole page. */
+  progress: MotionValue<number>;
+  /** Wax colour of each featured candle; the first is the candle that comes apart. */
+  waxTints: string[];
 }
 
-export interface CraftSequenceProps {
-  /** 0 → 1 progress through the craftsmanship section: assembled → exploded → reassembled. */
-  scrollProgress: number;
-  /** Component currently described by the copy beside the visualization. */
-  activeComponent: CandleComponentId | null;
-  presetKey: string;
-  reducedMotion?: boolean;
+/** 2. Shop: the scent cabinet, a tower with one round table per fragrance family. */
+export interface CabinetFloor {
+  family: Family;
+  candles: { id: string; waxTint: string }[];
 }
 
-/** 2. Product Details viewer. */
+export interface CabinetSceneProps {
+  floors: CabinetFloor[];
+  floorIndex: number;
+  /** Candle at the front of each floor, by floor index. */
+  candleIndexes: number[];
+  onSelectCandle: (candleIndex: number) => void;
+}
+
+/** 3. Product page: one candle to turn, zoom and light. */
+export interface ProductSceneProps {
+  waxTint: string;
+  view: ProductViewerState;
+}
+
 export interface ProductViewerState {
   /** Rotation around the vertical axis, in radians (0 = label facing the viewer). */
   rotation: number;
@@ -35,36 +52,21 @@ export interface ProductViewerState {
   lit: boolean;
 }
 
-export interface ProductViewerProps {
-  productName: string;
-  presetKey: string;
-  vessel: CandleVessel;
-  imagePath: string | null;
-  state: ProductViewerState;
-  onStateChange: (state: ProductViewerState) => void;
+/** 4. Scent Lab: a station whose bottles are the ingredients, poured into one vessel. */
+export interface LabSceneProps {
+  /** Colour the melted wax should reach. */
+  waxColor: string;
+  /** Ingredient keys in the order they were added; each new entry is poured once. */
+  pours: string[];
+  /** Something has been poured, so the vessel is brewing. */
+  hasBlend: boolean;
+  /** The bottle being pointed at or focused, if any. */
+  activeKey: string | null;
+  /** The page's button for each ingredient key. The renderer keeps each one over its bottle. */
+  labels: ReadonlyMap<string, HTMLElement>;
 }
 
-/** 3. Scent Lab fragrance particles. */
-export interface ScentComponentVisual {
-  id: string;
-  name: string;
-  color: string; // hex
-  pct: number; // 0–100; all components sum to 100
-}
-
-export type ScentAnimationState = "active" | "settling" | "paused";
-
-export interface ScentVisualizationProps {
-  components: ScentComponentVisual[];
-  animationState: ScentAnimationState;
-  /** Overall particle density multiplier (0.5 – 1.5). */
-  intensity?: number;
-  /** Where particles originate, as a fraction of the canvas (the candle flame). */
-  origin?: { x: number; y: number };
-  candleLabel?: string;
-}
-
-/** 4. Business cost breakdown exploded view. */
+/** 5. Business cost breakdown exploded view. */
 export interface ExplodedComponentInfo {
   id: CandleComponentId;
   label: string;
@@ -86,4 +88,15 @@ export interface ExplodedCostViewerProps {
   vessel: CandleVessel;
   /** True while the admin is editing simulated costs (renderers may tint changed parts). */
   simulatedIds?: CandleComponentId[];
+}
+
+/** ScentDNA: a strand that grows with every answer. */
+export interface ScentDnaSceneProps {
+  strand: ScentStrand;
+  /** The rung the camera looks at during the quiz. */
+  focusRung: number;
+  /** Climbing the strand, all of it, or close up beside the breakdown. */
+  view: "quiz" | "result" | "detail";
+  /** Tints the shapes drifting around the strand. */
+  mood: ScentDimension | null;
 }

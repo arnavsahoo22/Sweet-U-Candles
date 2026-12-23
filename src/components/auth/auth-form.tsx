@@ -49,7 +49,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-md text-ink-muted hover:text-charcoal"
+              className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-md text-ink-muted hover:text-ink"
               aria-label={showPassword ? "Hide password" : "Show password"}
               aria-pressed={showPassword}
             >
@@ -70,7 +70,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
       </Button>
       <p className="text-center text-sm text-ink-muted">
         {mode === "login" ? "New to Sweet U?" : "Already have an account?"}{" "}
-        <Link href={otherHref} className="font-semibold text-amethyst underline-offset-4 hover:underline">
+        <Link href={otherHref} className="font-semibold text-rose underline-offset-4 hover:underline">
           {mode === "login" ? "Create an account" : "Sign in"}
         </Link>
       </p>

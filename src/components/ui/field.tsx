@@ -5,7 +5,7 @@ import { AlertCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const control =
-  "w-full rounded-md border bg-surface px-3.5 text-[0.9375rem] text-charcoal placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-150 focus:outline-none focus-visible:outline-none focus:border-amethyst focus:ring-3 focus:ring-amethyst/15 disabled:bg-panel disabled:text-ink-subtle";
+  "w-full rounded-md border bg-surface px-3.5 text-[0.9375rem] text-ink placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-150 focus:outline-none focus-visible:outline-none focus:border-rose focus:ring-3 focus:ring-rose/15 disabled:bg-panel disabled:text-ink-subtle";
 
 export function controlClass(invalid?: boolean, extra?: string) {
   return cn(control, invalid ? "border-danger focus:border-danger focus:ring-danger/15" : "border-line-strong", extra);
@@ -28,7 +28,7 @@ export function Field({ label, error, hint, children, className, optional }: Fie
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="text-[0.8125rem] font-semibold text-charcoal">
+      <label htmlFor={id} className="text-[0.8125rem] font-semibold text-ink">
         {label}
         {optional && <span className="ml-1 font-normal text-ink-subtle">(optional)</span>}
       </label>
@@ -77,9 +77,9 @@ export function Checkbox({ label, description, className, ...props }: React.Inpu
   const id = useId();
   return (
     <div className={cn("flex items-start gap-3", className)}>
-      <input id={id} type="checkbox" className="mt-0.5 size-4.5 shrink-0 cursor-pointer rounded border-line-strong accent-amethyst" {...props} />
+      <input id={id} type="checkbox" className="mt-0.5 size-4.5 shrink-0 cursor-pointer rounded border-line-strong accent-rose" {...props} />
       <label htmlFor={id} className="cursor-pointer text-sm leading-snug">
-        <span className="font-medium text-charcoal">{label}</span>
+        <span className="font-medium text-ink">{label}</span>
         {description && <span className="mt-0.5 block text-xs text-ink-muted">{description}</span>}
       </label>
     </div>

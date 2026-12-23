@@ -4,6 +4,7 @@ import { prisma } from "./db";
 import { profileFromRecord, type ScentProfile, rankDimensions } from "@/lib/domain/fragrance";
 import type { CatalogProduct } from "@/lib/domain/catalog-search";
 import { availableToSell, stockLimitedMaxPct } from "@/lib/domain/inventory";
+import { storefrontVariant } from "@/lib/domain/storefront";
 import { getSettings } from "./settings";
 
 /** Units sold per product (completed or open orders; cancellations excluded). */
@@ -69,6 +70,7 @@ function loadPublished() {
 }
 
 function toStorefront(product: ProductRow, sold: Map<string, number>, promos: ActivePromotionBadge[]): StorefrontProduct {
+  const variant = storefrontVariant(product.variants);
   return {
     id: product.id,
     slug: product.slug,
@@ -78,7 +80,7 @@ function toStorefront(product: ProductRow, sold: Map<string, number>, promos: Ac
     family: product.family,
     notes: [product.topNotes, product.heartNotes, product.baseNotes, ...product.notes.map((n) => n.ingredient.name)],
     profile: profileFromRecord(product.profile),
-    variants: product.variants.map((v) => ({ id: v.id, label: v.label, sizeOz: v.sizeOz, priceCents: v.priceCents, available: availableToSell(v) })),
+    variants: variant ? [{ id: variant.id, label: variant.label, sizeOz: variant.sizeOz, priceCents: variant.priceCents, available: availableToSell(variant) }] : [],
     unitsSold: sold.get(product.id) ?? 0,
     featured: product.featured,
     createdAt: product.createdAt.toISOString(),

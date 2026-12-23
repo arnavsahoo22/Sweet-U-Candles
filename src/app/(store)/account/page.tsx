@@ -30,36 +30,36 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     <div className="grid gap-12 lg:grid-cols-[1fr_380px]">
       <div className="space-y-12">
         {welcome && (
-          <div className="rise-in rounded-xl bg-lilac px-6 py-5">
-            <p className="font-display text-xl text-plum">Your account is ready.</p>
-            <p className="mt-1 text-sm text-plum/80">Take the ScentDNA quiz to get candle matches and a starting recipe for the Scent Lab.</p>
+          <div className="rise-in rounded-xl bg-blush px-6 py-5">
+            <p className="font-display text-xl text-ink">Your account is ready.</p>
+            <p className="mt-1 text-sm text-ink/80">Take the ScentDNA quiz to get candle matches and a starting recipe for the Scent Lab.</p>
           </div>
         )}
 
         <section aria-labelledby="dna-heading">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 id="dna-heading" className="font-display text-2xl text-plum">Your ScentDNA</h2>
-            {scent && <Link href="/scentdna" className="text-sm font-semibold text-amethyst hover:underline">Retake</Link>}
+            <h2 id="dna-heading" className="font-display text-2xl text-ink">Your ScentDNA</h2>
+            {scent && <Link href="/scentdna" className="text-sm font-semibold text-rose hover:underline">Retake</Link>}
           </div>
           {scent ? (
-            <div className="mt-5 grid items-center gap-8 rounded-xl bg-plum px-6 py-8 text-ivory sm:grid-cols-[240px_1fr] md:px-8">
+            <div className="mt-5 grid items-center gap-8 rounded-xl bg-ink px-6 py-8 text-shell sm:grid-cols-[240px_1fr] md:px-8">
               <ProfilePetals profile={scent} tone="dark" className="mx-auto w-full max-w-[240px]" />
               <div>
-                <p className="text-ivory/85">{explainProfile(scent)}</p>
-                <ProfileLegend profile={scent} className="mt-5 text-ivory/80 [&_*]:text-inherit" />
+                <p className="text-shell/85">{explainProfile(scent)}</p>
+                <ProfileLegend profile={scent} className="mt-5 text-shell/80 [&_*]:text-inherit" />
                 <div className="mt-6 flex flex-wrap gap-2">
                   <ButtonLink href="/scentdna/results" variant="tertiary" size="sm">See my matches</ButtonLink>
-                  <ButtonLink href="/scent-lab?from=dna" variant="ghost" size="sm" className="text-ivory hover:bg-white/10">Create my scent</ButtonLink>
+                  <ButtonLink href="/scent-lab?from=dna" variant="ghost" size="sm" className="text-shell hover:bg-white/10">Create my scent</ButtonLink>
                 </div>
               </div>
             </div>
           ) : (
             <div className="mt-5 flex flex-col items-start gap-4 rounded-xl border border-dashed border-line-strong px-6 py-8 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex gap-4">
-                <Sparkles className="mt-0.5 size-6 shrink-0 text-mauve" aria-hidden />
+                <Sparkles className="mt-0.5 size-6 shrink-0 text-petal" aria-hidden />
                 <div>
                   <p className="font-semibold">No profile saved yet</p>
-                  <p className="mt-1 text-sm text-ink-muted">Seven quick picture questions reveal which scent families you love.</p>
+                  <p className="mt-1 text-sm text-ink-muted">Seven short questions reveal which scent families you love.</p>
                 </div>
               </div>
               <ButtonLink href="/scentdna" size="sm">Take the quiz</ButtonLink>
@@ -69,13 +69,13 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
         <section aria-labelledby="recent-heading">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 id="recent-heading" className="font-display text-2xl text-plum">Recent orders</h2>
-            {orders.length > 0 && <Link href="/account/orders" className="text-sm font-semibold text-amethyst hover:underline">All orders ({orders.length})</Link>}
+            <h2 id="recent-heading" className="font-display text-2xl text-ink">Recent orders</h2>
+            {orders.length > 0 && <Link href="/account/orders" className="text-sm font-semibold text-rose hover:underline">All orders ({orders.length})</Link>}
           </div>
           {recent.length === 0 ? (
             <div className="mt-5 flex items-center justify-between gap-4 rounded-xl border border-dashed border-line-strong px-6 py-8">
               <div className="flex gap-4">
-                <Package className="size-6 shrink-0 text-mauve" aria-hidden />
+                <Package className="size-6 shrink-0 text-petal" aria-hidden />
                 <p className="text-sm text-ink-muted">You haven&apos;t placed an order yet.</p>
               </div>
               <ButtonLink href="/shop" size="sm" variant="secondary">Shop candles</ButtonLink>
@@ -85,7 +85,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               {recent.map((order) => (
                 <li key={order.id}>
                   <Link href={`/account/orders/${order.id}`} className="group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 py-4 sm:grid-cols-[190px_1fr_auto_auto]">
-                    <span className="whitespace-nowrap font-semibold tabular group-hover:text-amethyst">{order.number}</span>
+                    <span className="whitespace-nowrap font-semibold tabular group-hover:text-rose">{order.number}</span>
                     <span className="order-3 col-span-2 text-sm text-ink-muted sm:order-none sm:col-span-1">
                       {order.placedAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} · {pluralItems(order.items.reduce((n, i) => n + i.quantity, 0))}
                     </span>
@@ -113,7 +113,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <h2 id="prefs-heading" className="font-semibold">Email preferences</h2>
           <ConsentToggle initial={profile?.marketingConsent ?? false} unsubscribedAt={profile?.unsubscribedAt?.toISOString() ?? null} />
         </section>
-        <Link href="/scent-lab" className="group flex items-center gap-4 rounded-xl bg-lilac px-6 py-5 text-plum">
+        <Link href="/scent-lab" className="group flex items-center gap-4 rounded-xl bg-blush px-6 py-5 text-ink">
           <FlaskConical className="size-6 shrink-0" aria-hidden />
           <span className="flex-1 text-sm font-semibold">Open the Scent Lab</span>
           <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />

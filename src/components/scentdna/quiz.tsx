@@ -1,17 +1,29 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, RotateCcw } from "lucide-react";
-import { SCENTDNA_QUESTIONS } from "@/lib/domain/scentdna-questions";
-import { aggregateAnswers } from "@/lib/domain/scentdna";
-import { useHydrated, useScentStore } from "@/lib/stores/scent-store";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { AnswerScene } from "./answer-scene";
+import { useStageLeavesWith, useStageScene, type StageScene } from "@/components/visualization";
 import { cn } from "@/lib/cn";
+import { DIMENSION_COLORS, type ScentDimension } from "@/lib/domain/constants";
+import { rankDimensions } from "@/lib/domain/fragrance";
+import { scentPersonality } from "@/lib/domain/scent-leads";
+import { rungsOfQuestion, strandFromAnswers } from "@/lib/domain/scent-strand";
+import { aggregateAnswers } from "@/lib/domain/scentdna";
+import { SCENTDNA_QUESTIONS, findAnswer, type RawVector } from "@/lib/domain/scentdna-questions";
+import { useHydrated, useScentStore } from "@/lib/stores/scent-store";
+import { StrandPoster } from "./strand-poster";
 
 const TOTAL = SCENTDNA_QUESTIONS.length;
+/** Long enough to watch the new rungs start to grow before the next question arrives. */
+const ADVANCE_MS = 750;
+
+function strongestFamilies(vector: RawVector): [ScentDimension, ScentDimension] {
+  const [first, second] = rankDimensions({ floral: 0, woody: 0, sweet: 0, fresh: 0, citrus: 0, earthy: 0, ...vector });
+  return [first.dimension, second.dimension];
+}
 
 export function ScentDnaQuiz() {
   const router = useRouter();
@@ -19,6 +31,8 @@ export function ScentDnaQuiz() {
   const { answers, setAnswer, complete, profile, reset } = useScentStore();
   const [step, setStep] = useState(0);
   const [started, setStarted] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const advanceTimer = useRef<number | undefined>(undefined);
 
@@ -37,143 +51,151 @@ export function ScentDnaQuiz() {
   const selected = answers[question.id];
   const answeredCount = SCENTDNA_QUESTIONS.filter((q) => answers[q.id]).length;
   const isLast = step === TOTAL - 1;
+  const returning = hydrated && profile !== null && !started;
+
+  const strand = useMemo(() => strandFromAnswers(answers), [answers]);
+  const considered = findAnswer(question.id, preview ?? selected ?? "");
+  const mood = considered ? strongestFamilies(considered.vector)[0] : null;
+  const { from, to } = rungsOfQuestion(step);
+  const focusRung = (from + to) / 2;
+  useStageLeavesWith(sectionRef);
+  useStageScene(useMemo((): StageScene => ({ kind: "scentdna", strand, focusRung, view: returning ? "result" : "quiz", mood }), [strand, focusRung, returning, mood]));
 
   const goTo = (next: number) => {
     window.clearTimeout(advanceTimer.current);
+    setPreview(null);
     setStep(Math.max(0, Math.min(TOTAL - 1, next)));
     requestAnimationFrame(() => headingRef.current?.focus({ preventScroll: true }));
   };
 
   const finish = () => {
-    const result = aggregateAnswers(useScentStore.getState().answers);
-    if (!result.isComplete) {
-      goTo(SCENTDNA_QUESTIONS.findIndex((q) => !useScentStore.getState().answers[q.id]));
-      return;
-    }
+    const latest = useScentStore.getState().answers;
+    const result = aggregateAnswers(latest);
+    if (!result.isComplete) return goTo(SCENTDNA_QUESTIONS.findIndex((q) => !latest[q.id]));
+    setStarted(true); // keeps "Welcome back" away while the results page opens
     complete(result.profile);
     router.push("/scentdna/results");
   };
 
-  if (hydrated && profile && !started) {
-    return (
-      <div className="rise-in flex flex-col gap-6 rounded-2xl bg-lilac px-6 py-10 text-plum md:flex-row md:items-center md:justify-between md:px-10">
-        <div>
-          <p className="font-display text-2xl">You already have a ScentDNA profile.</p>
-          <p className="mt-2 text-sm text-plum/80">See your matches again, or retake the quiz to start fresh.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <ButtonLink href="/scentdna/results">See my results</ButtonLink>
-          <Button variant="secondary" onClick={() => { reset(); setStarted(true); setStep(0); }}>
-            <RotateCcw className="size-4" aria-hidden /> Retake quiz
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-      <div className="lg:sticky lg:top-28 lg:self-start">
-        <p className="tabular text-sm font-semibold text-amethyst-dark" aria-live="polite">
-          Question {step + 1} of {TOTAL}
-        </p>
-        <ol className="mt-3 flex gap-1.5" aria-label="Progress">
-          {SCENTDNA_QUESTIONS.map((q, i) => (
-            <li key={q.id} className="flex-1">
-              <button
-                type="button"
-                onClick={() => (answers[q.id] || i <= answeredCount ? goTo(i) : undefined)}
-                disabled={!answers[q.id] && i > answeredCount}
-                className={cn(
-                  "block h-1.5 w-full rounded-full transition-colors duration-300",
-                  i === step ? "bg-amethyst" : answers[q.id] ? "bg-mauve" : "bg-line-strong",
-                  "disabled:cursor-default enabled:hover:bg-amethyst/70",
-                )}
-                aria-label={`Question ${i + 1}${answers[q.id] ? " (answered)" : ""}`}
-                aria-current={i === step ? "step" : undefined}
-              />
-            </li>
-          ))}
-        </ol>
-        <h2 ref={headingRef} tabIndex={-1} key={question.id} className="display-md mt-8 text-plum outline-none [animation:fade-in_400ms_var(--ease-out-expo)_both]">
-          {question.prompt}
-        </h2>
-        <p className="mt-3 text-ink-muted">{question.hint}</p>
-        <div className="mt-10 hidden items-center gap-3 lg:flex">
-          <QuizNav step={step} isLast={isLast} canContinue={Boolean(selected)} onBack={() => goTo(step - 1)} onNext={() => (isLast ? finish() : goTo(step + 1))} />
-        </div>
+    <section ref={sectionRef} className="relative -mt-[4.5rem] min-h-dvh">
+      <StrandPoster />
+      {/* On upright screens the strand runs behind the words, so it is veiled there. */}
+      <div className="absolute inset-0 bg-linear-to-r from-shell/90 from-50% to-shell/55 lg:hidden" aria-hidden />
+      <div className="relative mx-auto flex min-h-dvh max-w-[1400px] flex-col justify-center px-5 pb-6 pt-24 md:px-10 lg:pt-20">
+        {returning && profile ? (
+          <div className="fade-in max-w-xl">
+            <h1 className="display-lg text-ink">Welcome back, {scentPersonality(profile).name.replace("The ", "")}.</h1>
+            <p className="lede mt-5">Your strand is still here. See your matches again, or grow a new one.</p>
+            <div className="mt-8 flex flex-wrap gap-2">
+              <ButtonLink href="/scentdna/results" size="lg">See my results</ButtonLink>
+              <Button variant="secondary" size="lg" onClick={() => { reset(); setStarted(true); setStep(0); }}>
+                <RotateCcw className="size-4" aria-hidden /> Retake quiz
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="lg:max-w-[36rem]">
+            <h1 className="sr-only">ScentDNA</h1>
+            <div className="flex items-center gap-4">
+              <p className="tabular shrink-0 text-sm font-semibold text-rose-deep" aria-live="polite">Question {step + 1} of {TOTAL}</p>
+              <Progress step={step} answeredCount={answeredCount} isAnswered={(index) => Boolean(answers[SCENTDNA_QUESTIONS[index].id])} onGoTo={goTo} />
+            </div>
+            <div key={question.id} className="fade-in">
+              <h2 ref={headingRef} tabIndex={-1} className="display-md mt-4 text-ink outline-none">{question.prompt}</h2>
+              <p className="mt-2 text-ink-muted">{question.hint}</p>
+              <fieldset className="mt-4" onPointerLeave={() => setPreview(null)}>
+                <legend className="sr-only">{question.prompt}</legend>
+                {question.answers.map((answer) => (
+                  <Answer
+                    key={answer.id}
+                    name={question.id}
+                    answer={answer}
+                    checked={selected === answer.id}
+                    dimmed={Boolean(selected) && selected !== answer.id && preview !== answer.id}
+                    onPreview={() => setPreview(answer.id)}
+                    onChoose={() => setAnswer(question.id, answer.id)}
+                    onPointerChoose={() => {
+                      // Pointer clicks move on automatically; keyboard users stay put and press Continue.
+                      if (isLast) return;
+                      window.clearTimeout(advanceTimer.current);
+                      advanceTimer.current = window.setTimeout(() => goTo(step + 1), ADVANCE_MS);
+                    }}
+                  />
+                ))}
+              </fieldset>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <Button onClick={() => (isLast ? finish() : goTo(step + 1))} disabled={!selected}>
+                {isLast ? "Reveal my ScentDNA" : "Continue"} <ArrowRight className="size-4" aria-hidden />
+              </Button>
+              {step > 0 && (
+                <Button variant="ghost" onClick={() => goTo(step - 1)}><ArrowLeft className="size-4" aria-hidden /> Back</Button>
+              )}
+              <Link href="/scent-lab" className="ml-auto text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline">Skip to the Scent Lab</Link>
+            </div>
+          </div>
+        )}
       </div>
-
-      <fieldset key={question.id}>
-        <legend className="sr-only">{question.prompt}</legend>
-        <div className="grid grid-cols-2 gap-3 sm:gap-5">
-          {question.answers.map((answer, i) => {
-            const checked = selected === answer.id;
-            return (
-              <label
-                key={answer.id}
-                style={{ animationDelay: `${i * 60}ms` }}
-                className={cn(
-                  "group relative flex cursor-pointer flex-col overflow-hidden rounded-t-[96px] rounded-b-xl sm:rounded-t-[140px] border bg-surface transition-[border-color,box-shadow,transform] duration-200 [animation:rise-in_480ms_var(--ease-out-expo)_both]",
-                  "hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-22px_rgba(63,38,57,0.45)]",
-                  "has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-amethyst/35",
-                  checked ? "border-amethyst shadow-[0_0_0_1px_var(--color-amethyst)]" : "border-line",
-                )}
-                onClick={(e) => {
-                  // Pointer clicks move on automatically; keyboard users stay put and press Continue.
-                  if (e.detail > 0 && !isLast) {
-                    window.clearTimeout(advanceTimer.current);
-                    advanceTimer.current = window.setTimeout(() => goTo(step + 1), 450);
-                  }
-                }}
-              >
-                <input
-                  type="radio"
-                  name={question.id}
-                  value={answer.id}
-                  checked={checked}
-                  onChange={() => setAnswer(question.id, answer.id)}
-                  className="sr-only"
-                />
-                <AnswerScene answerId={answer.id} vector={answer.vector} className="aspect-[4/3.4] w-full lg:aspect-[16/9]" />
-                <span className="flex flex-1 flex-col gap-1 px-3.5 pb-4 pt-3 sm:px-5">
-                  <span className="text-sm font-semibold leading-snug text-charcoal sm:text-base">{answer.label}</span>
-                  <span className="text-xs leading-relaxed text-ink-muted sm:text-sm">{answer.caption}</span>
-                </span>
-                <span
-                  className={cn(
-                    "absolute right-3 top-3 sm:right-5 sm:top-5 grid size-7 place-items-center rounded-full bg-amethyst text-white transition-[opacity,transform] duration-200",
-                    checked ? "scale-100 opacity-100" : "scale-75 opacity-0",
-                  )}
-                  aria-hidden
-                >
-                  <Check className="size-4" />
-                </span>
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
-
-      <div className="sticky bottom-0 -mx-5 flex items-center justify-between gap-3 border-t border-line bg-ivory/95 px-5 py-3 backdrop-blur lg:hidden">
-        <QuizNav step={step} isLast={isLast} canContinue={Boolean(selected)} onBack={() => goTo(step - 1)} onNext={() => (isLast ? finish() : goTo(step + 1))} />
-      </div>
-      <p className="text-xs text-ink-subtle lg:col-start-1">
-        Your answers stay in this browser until you choose to save them. <Link href="/scent-lab" className="underline underline-offset-2 hover:text-plum">Skip to the Scent Lab</Link>
-      </p>
-    </div>
+    </section>
   );
 }
 
-function QuizNav({ step, isLast, canContinue, onBack, onNext }: { step: number; isLast: boolean; canContinue: boolean; onBack: () => void; onNext: () => void }) {
+function Progress({ step, answeredCount, isAnswered, onGoTo }: { step: number; answeredCount: number; isAnswered: (index: number) => boolean; onGoTo: (index: number) => void }) {
   return (
-    <>
-      <Button variant="ghost" onClick={onBack} disabled={step === 0}>
-        <ArrowLeft className="size-4" aria-hidden /> Back
-      </Button>
-      <Button onClick={onNext} disabled={!canContinue}>
-        {isLast ? "Reveal my ScentDNA" : "Continue"} <ArrowRight className="size-4" aria-hidden />
-      </Button>
-    </>
+    <ol className="flex flex-1 gap-1.5" aria-label="Progress">
+      {SCENTDNA_QUESTIONS.map((question, index) => (
+        <li key={question.id} className="flex-1">
+          <button
+            type="button"
+            onClick={() => onGoTo(index)}
+            disabled={!isAnswered(index) && index > answeredCount}
+            className="group block w-full py-3 disabled:cursor-default"
+            aria-label={`Question ${index + 1}${isAnswered(index) ? " (answered)" : ""}`}
+            aria-current={index === step ? "step" : undefined}
+          >
+            <span className={cn("block h-1 rounded-full transition-colors duration-300 group-enabled:group-hover:bg-rose/70", index === step ? "bg-rose" : isAnswered(index) ? "bg-petal" : "bg-line-strong")} />
+          </button>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+interface AnswerProps {
+  name: string;
+  answer: { id: string; label: string; caption: string; vector: RawVector };
+  checked: boolean;
+  dimmed: boolean;
+  onPreview: () => void;
+  onChoose: () => void;
+  onPointerChoose: () => void;
+}
+
+function Answer({ name, answer, checked, dimmed, onPreview, onChoose, onPointerChoose }: AnswerProps) {
+  const [first, second] = strongestFamilies(answer.vector);
+  return (
+    <label
+      onPointerEnter={onPreview}
+      onClick={(event) => event.detail > 0 && onPointerChoose()}
+      className={cn(
+        "group flex cursor-pointer items-center gap-4 rounded-full py-2 pr-6 transition-[opacity,translate] duration-300 ease-[var(--ease-out-expo)] hover:translate-x-2",
+        "has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-rose/35",
+        dimmed && "opacity-80",
+        checked && "translate-x-2",
+      )}
+    >
+      <input type="radio" name={name} value={answer.id} checked={checked} onFocus={onPreview} onChange={onChoose} className="sr-only" />
+      {/* The bead shows the two families this answer adds to the strand. */}
+      <span
+        className={cn("size-9 shrink-0 rounded-full transition-[scale,box-shadow] duration-300 group-hover:scale-110", checked ? "scale-110 shadow-[0_0_0_3px_var(--color-shell),0_0_0_5px_var(--color-rose)]" : "shadow-soft")}
+        style={{ background: `radial-gradient(circle at 32% 28%, #fff 0, ${DIMENSION_COLORS[first]} 38%, ${DIMENSION_COLORS[second]} 100%)` }}
+        aria-hidden
+      />
+      <span>
+        <span className="block font-display text-[1.625rem] leading-none text-ink">{answer.label}</span>
+        <span className="mt-1 block text-sm leading-snug text-ink-muted">{answer.caption}</span>
+      </span>
+    </label>
   );
 }

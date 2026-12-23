@@ -30,7 +30,7 @@ export function BudgetPanel({ budget, estimateNote, compact = false }: { budget:
     return (
       <div className={cn("flex items-center justify-between gap-3 rounded-lg border border-dashed border-line-strong px-4 py-3", compact && "py-2.5")}>
         <p className="flex items-center gap-2.5 text-sm text-ink-muted">
-          <Wallet className="size-4 text-mauve" aria-hidden />
+          <Wallet className="size-4 text-petal" aria-hidden />
           Shopping to a budget? Set one and we&apos;ll show what fits.
         </p>
         <Button size="sm" variant="tertiary" onClick={() => setEditing(true)}>Set budget</Button>
@@ -47,11 +47,11 @@ export function BudgetPanel({ budget, estimateNote, compact = false }: { budget:
           save(value);
         }}
       >
-        <label htmlFor="budget-input" className="text-[0.8125rem] font-semibold text-charcoal">Your budget</label>
+        <label htmlFor="budget-input" className="text-[0.8125rem] font-semibold text-ink">Your budget</label>
         <div className="mt-2 flex items-center gap-2">
           <div className="relative flex-1">
             <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-ink-muted">$</span>
-            <input id="budget-input" inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} placeholder="60" className="h-10 w-full rounded-md border border-line-strong bg-surface pl-7 pr-3 text-sm focus:border-amethyst focus:outline-none focus:ring-3 focus:ring-amethyst/15" aria-invalid={Boolean(error)} aria-describedby={error ? "budget-error" : undefined} />
+            <input id="budget-input" inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} placeholder="60" className="h-10 w-full rounded-md border border-line-strong bg-surface pl-7 pr-3 text-sm focus:border-rose focus:outline-none focus:ring-3 focus:ring-rose/15" aria-invalid={Boolean(error)} aria-describedby={error ? "budget-error" : undefined} />
           </div>
           <Button type="submit" size="sm" loading={pending}>Save</Button>
           <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
@@ -66,23 +66,23 @@ export function BudgetPanel({ budget, estimateNote, compact = false }: { budget:
   return (
     <div className={cn("rounded-lg border px-4 py-3", over ? "border-danger/30 bg-danger-soft" : "border-line bg-surface")} data-testid="budget-panel">
       <div className="flex items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-[0.8125rem] font-semibold text-charcoal">
-          <Wallet className="size-4 text-amethyst" aria-hidden /> Budget {formatCents(budget.budgetCents)}
+        <p className="flex items-center gap-2 text-[0.8125rem] font-semibold text-ink">
+          <Wallet className="size-4 text-rose" aria-hidden /> Budget {formatCents(budget.budgetCents)}
         </p>
         <div className="flex items-center gap-1">
-          <button className="rounded px-2 py-1 text-xs font-medium text-amethyst-dark hover:bg-lilac-soft" onClick={() => setEditing(true)}>Edit</button>
-          <button className="rounded p-1 text-ink-subtle hover:bg-lilac-soft hover:text-charcoal" onClick={() => save(null)} aria-label="Turn off budget mode" disabled={pending}>
+          <button className="rounded px-2 py-1 text-xs font-medium text-rose-deep hover:bg-blush-soft" onClick={() => setEditing(true)}>Edit</button>
+          <button className="rounded p-1 text-ink-subtle hover:bg-blush-soft hover:text-ink" onClick={() => save(null)} aria-label="Turn off budget mode" disabled={pending}>
             <X className="size-3.5" />
           </button>
         </div>
       </div>
       <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-panel" role="progressbar" aria-label="Budget used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(budget.usedFraction * 100)}>
-        <div className={cn("h-full rounded-full transition-[width] duration-500 ease-[var(--ease-out-quart)]", over ? "bg-danger" : budget.usedFraction > 0.85 ? "bg-amber" : "bg-amethyst")} style={{ width: `${Math.max(2, budget.usedFraction * 100)}%` }} />
+        <div className={cn("h-full rounded-full transition-[width] duration-500 ease-[var(--ease-out-quart)]", over ? "bg-danger" : budget.usedFraction > 0.85 ? "bg-oak" : "bg-rose")} style={{ width: `${Math.max(2, budget.usedFraction * 100)}%` }} />
       </div>
       <dl className="tabular mt-2.5 grid grid-cols-2 gap-2 text-xs">
         <div>
           <dt className="text-ink-subtle">Estimated cart total</dt>
-          <dd className="font-semibold text-charcoal">{formatCents(budget.spentCents)}</dd>
+          <dd className="font-semibold text-ink">{formatCents(budget.spentCents)}</dd>
         </div>
         <div className="text-right">
           <dt className="text-ink-subtle">{over ? "Over budget by" : "Remaining"}</dt>

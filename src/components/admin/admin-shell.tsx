@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BarChart3, ChevronDown, ExternalLink, LayoutDashboard, LogOut, Menu, Package, Settings, ShoppingBag, Users, X } from "lucide-react";
-import { Logo } from "@/components/ui/logo";
+import { Logo, LogoMark } from "@/components/ui/logo";
 import { logoutAction } from "@/lib/actions/auth";
 import { cn } from "@/lib/cn";
 
@@ -32,10 +32,10 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150",
-                active ? "bg-lilac text-plum" : "text-ink-muted hover:bg-panel hover:text-charcoal",
+                active ? "bg-blush text-ink" : "text-ink-muted hover:bg-panel hover:text-ink",
               )}
             >
-              <Icon className={cn("size-[18px]", active ? "text-amethyst" : "text-ink-subtle")} strokeWidth={1.75} aria-hidden />
+              <Icon className={cn("size-[18px]", active ? "text-rose" : "text-ink-subtle")} strokeWidth={1.75} aria-hidden />
               {item.label}
             </Link>
           </li>
@@ -69,7 +69,7 @@ function ProfileMenu({ user }: { user: { name: string; email: string } }) {
         aria-haspopup="menu"
         className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2.5 transition-colors hover:bg-panel"
       >
-        <span className="grid size-8 place-items-center rounded-full bg-amethyst text-xs font-semibold text-white">{initials}</span>
+        <span className="grid size-8 place-items-center rounded-full bg-rose text-xs font-semibold text-white">{initials}</span>
         <span className="hidden text-left sm:block">
           <span className="block text-sm font-semibold leading-tight">{user.name}</span>
           <span className="block text-xs leading-tight text-ink-muted">Administrator</span>
@@ -101,7 +101,7 @@ export function AdminShell({ user, children }: { user: { name: string; email: st
   const pathname = usePathname();
   useEffect(() => setDrawer(false), [pathname]);
   return (
-    <div className="min-h-dvh bg-canvas text-charcoal">
+    <div className="min-h-dvh bg-canvas text-ink">
       <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[var(--z-toast)] focus:rounded-md focus:bg-surface focus:px-4 focus:py-2">Skip to content</a>
       <aside className="fixed inset-y-0 left-0 z-[var(--z-sticky)] hidden w-60 flex-col border-r border-line bg-surface lg:flex" aria-label="Admin">
         <div className="flex h-16 items-center px-5">
@@ -113,7 +113,7 @@ export function AdminShell({ user, children }: { user: { name: string; email: st
 
       {drawer && (
         <div className="fixed inset-0 z-[var(--z-modal)] lg:hidden" role="dialog" aria-modal="true" aria-label="Admin navigation">
-          <button className="absolute inset-0 bg-plum-deep/35" onClick={() => setDrawer(false)} aria-label="Close menu" />
+          <button className="absolute inset-0 bg-ink/35" onClick={() => setDrawer(false)} aria-label="Close menu" />
           <div className="absolute inset-y-0 left-0 flex w-72 flex-col bg-surface p-4 shadow-[var(--shadow-lift)] [animation:rise-in_260ms_var(--ease-out-expo)_both]">
             <div className="mb-6 flex items-center justify-between">
               <Logo />
@@ -128,7 +128,7 @@ export function AdminShell({ user, children }: { user: { name: string; email: st
         <header className="sticky top-0 z-[var(--z-sticky)] flex h-16 items-center justify-between gap-4 border-b border-line bg-surface/90 px-4 backdrop-blur md:px-8">
           <div className="flex items-center gap-3">
             <button onClick={() => setDrawer(true)} className="rounded-md p-2 text-ink-muted hover:bg-panel lg:hidden" aria-label="Open menu"><Menu className="size-5" /></button>
-            <span className="lg:hidden"><Logo compact /></span>
+            <span className="lg:hidden"><LogoMark className="size-9" /></span>
             <span className="hidden text-sm text-ink-muted lg:block">Sweet U Candles · Business dashboard</span>
           </div>
           <ProfileMenu user={user} />

@@ -29,6 +29,12 @@ export const registerSchema = z.object({
   marketingConsent: z.boolean().default(false),
 });
 
+export const scentLeadSchema = z.object({
+  name: nameSchema,
+  email: emailSchema,
+  marketingConsent: z.boolean().default(false),
+});
+
 export const loginSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, "Enter your password.").max(128),

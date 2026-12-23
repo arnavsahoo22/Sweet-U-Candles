@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Checkbox, Select } from "@/components/ui/field";
 import { DEFAULT_FILTERS, searchCatalog, type CatalogFilters, type SortOption } from "@/lib/domain/catalog-search";
+import { toCardData } from "@/lib/catalog/to-card";
 import { fitsInBudget } from "@/lib/domain/budget";
 import type { PricedLine, PricingSettings, PromotionRule } from "@/lib/domain/pricing";
 import type { BudgetStatus } from "@/lib/domain/budget";
@@ -18,7 +19,6 @@ import type { FulfillmentMethod } from "@/lib/domain/constants";
 import { DIMENSION_LABELS, FAMILIES, familyToDimension } from "@/lib/domain/constants";
 import { useHydrated, useScentStore } from "@/lib/stores/scent-store";
 import { formatCents } from "@/lib/domain/money";
-import { cn } from "@/lib/cn";
 
 interface CartContext {
   lines: PricedLine[];
@@ -69,8 +69,6 @@ export function ShopClient({ products, savedProfile, cart, initialQuery, initial
     if (next !== window.location.pathname + window.location.search) router.replace(next, { scroll: false });
   }, [filters.query, filters.families, filters.sort, router]);
 
-  const sizes = useMemo(() => [...new Set(products.flatMap((p) => p.variants.map((v) => v.label)))].sort(), [products]);
-
   const results = useMemo(() => {
     const band = priceBand === null ? null : PRICE_BANDS[priceBand];
     const effective: CatalogFilters = {
@@ -92,35 +90,30 @@ export function ShopClient({ products, savedProfile, cart, initialQuery, initial
       .filter((r) => !onlyBudget || r.fits === true);
   }, [products, filters, priceBand, profile, cart, onlyBudget]);
 
-  const activeCount = filters.families.length + filters.sizes.length + (priceBand !== null ? 1 : 0) + (filters.availability === "in-stock" ? 1 : 0) + (filters.minMatch ? 1 : 0) + (onlyBudget ? 1 : 0);
+  const activeCount = filters.families.length + (priceBand !== null ? 1 : 0) + (filters.availability === "in-stock" ? 1 : 0) + (filters.minMatch ? 1 : 0) + (onlyBudget ? 1 : 0);
   const clearAll = () => {
     setFilters({ ...DEFAULT_FILTERS, sort: filters.sort });
     setPriceBand(null);
     setOnlyBudget(false);
   };
-  const toggle = (key: "families" | "sizes", value: string) =>
-    setFilters((f) => ({ ...f, [key]: f[key].includes(value) ? f[key].filter((v) => v !== value) : [...f[key], value] }));
+  const toggleFamily = (family: string) =>
+    setFilters((f) => ({ ...f, families: f.families.includes(family) ? f.families.filter((value) => value !== family) : [...f.families, family] }));
 
   const filterPanel = (
     <div className="flex flex-col gap-8">
       <FilterGroup title="Fragrance family">
         {FAMILIES.map((family) => (
-          <Checkbox key={family} label={DIMENSION_LABELS[familyToDimension(family)]} checked={filters.families.includes(family)} onChange={() => toggle("families", family)} />
+          <Checkbox key={family} label={DIMENSION_LABELS[familyToDimension(family)]} checked={filters.families.includes(family)} onChange={() => toggleFamily(family)} />
         ))}
       </FilterGroup>
       <FilterGroup title="Price">
         {PRICE_BANDS.map((band, i) => (
           <label key={band.label} className="flex cursor-pointer items-center gap-3 text-sm font-medium">
-            <input type="radio" name="price" className="size-4 accent-amethyst" checked={priceBand === i} onChange={() => setPriceBand(i)} />
+            <input type="radio" name="price" className="size-4 accent-rose" checked={priceBand === i} onChange={() => setPriceBand(i)} />
             {band.label}
           </label>
         ))}
-        {priceBand !== null && <button className="w-fit text-xs font-medium text-amethyst-dark underline underline-offset-2" onClick={() => setPriceBand(null)}>Any price</button>}
-      </FilterGroup>
-      <FilterGroup title="Size">
-        {sizes.map((size) => (
-          <Checkbox key={size} label={size} checked={filters.sizes.includes(size)} onChange={() => toggle("sizes", size)} />
-        ))}
+        {priceBand !== null && <button className="w-fit text-xs font-medium text-rose-deep underline underline-offset-2" onClick={() => setPriceBand(null)}>Any price</button>}
       </FilterGroup>
       <FilterGroup title="Availability">
         <Checkbox label="In stock only" checked={filters.availability === "in-stock"} onChange={(e) => setFilters((f) => ({ ...f, availability: e.target.checked ? "in-stock" : "all" }))} />
@@ -130,13 +123,13 @@ export function ShopClient({ products, savedProfile, cart, initialQuery, initial
         {profile ? (
           <div>
             <label htmlFor="min-match" className="flex justify-between text-sm font-medium">
-              Minimum match <span className="tabular text-amethyst-dark">{filters.minMatch ?? 0}%</span>
+              Minimum match <span className="tabular text-rose-deep">{filters.minMatch ?? 0}%</span>
             </label>
             <input id="min-match" type="range" min={0} max={95} step={5} value={filters.minMatch ?? 0} onChange={(e) => setFilters((f) => ({ ...f, minMatch: Number(e.target.value) || null }))} className="range mt-1" style={{ "--range-pct": `${((filters.minMatch ?? 0) / 95) * 100}%` } as React.CSSProperties} />
           </div>
         ) : (
           <p className="text-sm leading-relaxed text-ink-muted">
-            Take the <a href="/scentdna" className="font-medium text-amethyst-dark underline underline-offset-2">ScentDNA quiz</a> to filter and sort by compatibility.
+            Take the <a href="/scentdna" className="font-medium text-rose-deep underline underline-offset-2">ScentDNA quiz</a> to filter and sort by compatibility.
           </p>
         )}
       </FilterGroup>
@@ -164,7 +157,7 @@ export function ShopClient({ products, savedProfile, cart, initialQuery, initial
                 value={filters.query}
                 onChange={(e) => setFilters((f) => ({ ...f, query: e.target.value.slice(0, 60) }))}
                 placeholder="Search by name or note: lavender, cedar, vanilla…"
-                className="h-11 w-full rounded-full border border-line-strong bg-surface pl-10 pr-4 text-[0.9375rem] placeholder:text-ink-subtle focus:border-amethyst focus:outline-none focus:ring-3 focus:ring-amethyst/15"
+                className="h-11 w-full rounded-full border border-line-strong bg-surface pl-10 pr-4 text-[0.9375rem] placeholder:text-ink-subtle focus:border-rose focus:outline-none focus:ring-3 focus:ring-rose/15"
               />
             </div>
             <div className="flex items-center gap-2">
@@ -204,14 +197,7 @@ export function ShopClient({ products, savedProfile, cart, initialQuery, initial
           <ul className="mt-8 grid grid-cols-1 gap-x-7 gap-y-14 sm:grid-cols-2 xl:grid-cols-3">
             {results.map((r) => (
               <li key={r.product.id}>
-                <ProductCard
-                  product={{
-                    id: r.product.id, slug: r.product.slug, name: r.product.name, tagline: r.product.tagline, family: r.product.family,
-                    imagePreset: (r.product as StorefrontProduct).imagePreset, imagePath: (r.product as StorefrontProduct).imagePath,
-                    fromPriceCents: r.fromPriceCents, variants: r.product.variants, match: r.match,
-                    promotionLabel: (r.product as StorefrontProduct).promotion?.label ?? null, fitsBudget: r.fits,
-                  }}
-                />
+                <ProductCard product={{ ...toCardData(r.product as StorefrontProduct, profile), fitsBudget: r.fits }} />
               </li>
             ))}
           </ul>
@@ -220,11 +206,11 @@ export function ShopClient({ products, savedProfile, cart, initialQuery, initial
 
       {mobileFilters && (
         <div className="fixed inset-0 z-[var(--z-modal)] lg:hidden" role="dialog" aria-modal="true" aria-label="Filters">
-          <button className="absolute inset-0 bg-plum-deep/35" aria-label="Close filters" onClick={() => setMobileFilters(false)} />
-          <div className="absolute inset-y-0 right-0 flex w-[min(88vw,360px)] flex-col bg-ivory shadow-[var(--shadow-lift)] [animation:rise-in_300ms_var(--ease-out-expo)_both]">
+          <button className="absolute inset-0 bg-ink/35" aria-label="Close filters" onClick={() => setMobileFilters(false)} />
+          <div className="absolute inset-y-0 right-0 flex w-[min(88vw,360px)] flex-col bg-shell shadow-[var(--shadow-lift)] [animation:rise-in_300ms_var(--ease-out-expo)_both]">
             <div className="flex items-center justify-between border-b border-line px-5 py-4">
               <h2 className="text-base font-semibold">Filters</h2>
-              <button className="grid size-9 place-items-center rounded-full hover:bg-lilac-soft" onClick={() => setMobileFilters(false)} aria-label="Close filters">
+              <button className="grid size-9 place-items-center rounded-full hover:bg-blush-soft" onClick={() => setMobileFilters(false)} aria-label="Close filters">
                 <X className="size-4" />
               </button>
             </div>
@@ -243,8 +229,8 @@ export function ShopClient({ products, savedProfile, cart, initialQuery, initial
 function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset>
-      <legend className="mb-3 text-[0.8125rem] font-semibold text-charcoal">{title}</legend>
-      <div className={cn("flex flex-col gap-2.5")}>{children}</div>
+      <legend className="mb-3 text-[0.8125rem] font-semibold text-ink">{title}</legend>
+      <div className="flex flex-col gap-2.5">{children}</div>
     </fieldset>
   );
 }

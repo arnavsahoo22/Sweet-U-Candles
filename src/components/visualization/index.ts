@@ -1,8 +1,9 @@
-// Public entry point for the four visualization experiences. Pages import from here only, so a
-// renderer can be swapped (fallback → Three.js) behind these names without touching pages.
-export { CandleHero, CraftSequence } from "./candle-hero";
-export { ProductViewer } from "./product-viewer";
-export { ScentVisualization } from "./scent-visualization";
+// Public entry point for the visualization experiences. Storefront pages ask the shared 3D stage for a
+// scene (useStageScene) and lay their text over it; renderers can change behind these names without
+// touching pages.
+export { useStageLeavesWith, useStageScene, useStageStore } from "./stage/stage-store";
+export { StagePoster } from "./stage/stage";
+export { CandleStill } from "./candle-still";
+export { ProductPhoto, ProductViewer } from "./product-viewer";
 export { ExplodedCostViewer } from "./exploded-cost-viewer";
-export { CandleIllustration } from "./candle-illustration";
 export type * from "./types";

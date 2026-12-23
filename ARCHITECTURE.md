@@ -126,17 +126,16 @@ running it twice cannot create stock.
 
 ## Visualizations
 
-The four 3D experiences in the brief (hero candle, product viewer, Scent Lab particles and the
-exploded cost view) are defined as typed interfaces in `components/visualization/types.ts`.
-Today each is implemented as a polished SVG or Canvas 2D renderer. A Three.js renderer can
-replace any of them without touching pages, data or algorithms. See
+Home, Shop, product pages, the Scent Lab and ScentDNA share one Three.js canvas in the store layout.
+Each page asks it for a scene and lays ordinary HTML over it. The props of every scene are typed in
+`components/visualization/types.ts`, so a renderer can be replaced without touching pages, data or
+algorithms, and each page has a flat version for browsers without WebGL. See
 [ASSET_INTEGRATION.md](ASSET_INTEGRATION.md).
 
 ## Design system
 
-Brand tokens are CSS variables in `src/app/globals.css` (Tailwind 4 `@theme`): Ivory, Lilac
-Mist, Mauve, Amethyst, Charcoal and Warm Amber from the brand board, plus derived ink, line
-and status colours. Playfair Display is used for headings, Montserrat for body text and
-data. Both are self-hosted, so the app works offline. Buttons are pills (primary, secondary,
-tertiary, ghost, quiet, danger). The storefront uses a warm ivory canvas; the dashboard uses a
+Brand tokens are CSS variables in `src/app/globals.css` (Tailwind 4 `@theme`): shell, blush, petal
+and rose pinks, a dark ink for text and buttons, and an oak accent from the candle's lid, plus line
+and status colours. Imbue is used for headings, Hanken Grotesk for body text and data. Both are self-hosted, so the app works offline. Buttons are pills (primary, secondary,
+tertiary, ghost, quiet, danger). The storefront stands on a pink-to-white gradient; the dashboard uses a
 near-white canvas so data reads clearly.

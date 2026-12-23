@@ -90,7 +90,7 @@ export function SettingsForm({ initial, materials }: { initial: SettingsFormValu
       <nav aria-label="Settings sections" className="hidden lg:block">
         <ul className="sticky top-24 space-y-0.5 text-sm">
           {SECTIONS.map((s) => (
-            <li key={s.id}><a href={`#${s.id}`} className="block rounded-md px-3 py-1.5 text-ink-muted hover:bg-panel hover:text-charcoal">{s.label}</a></li>
+            <li key={s.id}><a href={`#${s.id}`} className="block rounded-md px-3 py-1.5 text-ink-muted hover:bg-panel hover:text-ink">{s.label}</a></li>
           ))}
         </ul>
       </nav>
@@ -153,7 +153,7 @@ export function SettingsForm({ initial, materials }: { initial: SettingsFormValu
               )}
             </Field>
           </div>
-          <h3 className="mt-6 text-xs font-semibold text-charcoal">Materials used for every custom candle</h3>
+          <h3 className="mt-6 text-xs font-semibold text-ink">Materials used for every custom candle</h3>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             {materialSelect("customWaxMaterialId", "WAX", "Wax")}
             {materialSelect("customContainerMaterialId", "CONTAINER", "Vessel")}
@@ -166,7 +166,7 @@ export function SettingsForm({ initial, materials }: { initial: SettingsFormValu
         <Panel id="demo" title="Demonstration data">
           <p className="max-w-prose text-sm leading-relaxed text-ink-muted">
             Every product, customer and order here is sample data, and payments, refunds and campaigns are simulated. To put everything back the way it started, stop the app and run{" "}
-            <code className="rounded bg-panel px-1.5 py-0.5 font-mono text-[0.8125rem] text-charcoal">npm run db:reset</code> in the project folder. That erases every change made since, including these settings.
+            <code className="rounded bg-panel px-1.5 py-0.5 font-mono text-[0.8125rem] text-ink">npm run db:reset</code> in the project folder. That erases every change made since, including these settings.
           </p>
         </Panel>
 

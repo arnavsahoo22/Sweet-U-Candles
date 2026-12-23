@@ -4,7 +4,7 @@
 // 2. Add the vectors together (unanswered or unknown answers are skipped).
 // 3. Normalize the total so the six families sum to 100%.
 
-import { SCENT_DIMENSIONS } from "./constants";
+import { SCENT_DIMENSIONS, type ScentDimension } from "./constants";
 import { emptyProfile, normalizeProfile, type ScentProfile, dominantDimensions, profileToPercentages } from "./fragrance";
 import { SCENTDNA_QUESTIONS, findAnswer } from "./scentdna-questions";
 
@@ -49,7 +49,7 @@ export function sanitizeAnswers(input: unknown): ScentAnswers {
   return clean;
 }
 
-const FAMILY_PHRASES: Record<string, string> = {
+export const FAMILY_PHRASES: Record<ScentDimension, string> = {
   floral: "soft petals and blooming gardens",
   woody: "cedar, sandalwood and quiet forests",
   sweet: "vanilla, amber and warm kitchens",

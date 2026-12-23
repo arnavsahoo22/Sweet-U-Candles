@@ -1,39 +1,21 @@
-// Asset locations and renderer switches for the four 3D experiences.
-// See ASSET_INTEGRATION.md for the integration procedure.
+// Asset locations and the part names inside the candle model.
+// See ASSET_INTEGRATION.md for how the 3D pieces fit together.
 
 import type { CandleComponentId } from "@/lib/domain/constants";
 
-/** Expected location of the Blender candle export (GLB with separable meshes). Not present yet. */
-export const CANDLE_MODEL_PATH = "/models/candle.glb";
-
-/** Directory for Meshy-generated fragrance assets (one GLB per ingredient key, e.g. vanilla.glb). */
-export const FRAGRANCE_MODEL_DIR = "/models/fragrance";
-
-export const TEXTURE_DIR = "/textures";
+/** Blender candle export (meshopt-compressed GLB with separable parts). */
+export const CANDLE_MODEL_PATH = "/models/candle-rig.glb";
 
 /**
- * Which renderer each experience uses. Everything ships as "fallback" until the assets are
- * inspected; flip one entry to "three" once its renderer is implemented and verified.
+ * Node name in the candle model for each part of the candle.
+ * Fragrance has no geometry of its own; it is shown through the wax.
  */
-export const RENDERERS = {
-  candleHero: "fallback",
-  productViewer: "fallback",
-  scentVisualization: "fallback",
-  explodedCostViewer: "fallback",
-} as const satisfies Record<string, "fallback" | "three">;
-
-/**
- * Mesh names in candle.glb mapped to stable component ids. Intentionally EMPTY: the real mesh
- * names must be read from the supplied file (do not guess). Fill these in tomorrow.
- * Fragrance has no mesh of its own; it is visually associated with the wax.
- */
-export const MESH_COMPONENT_MAP: Record<CandleComponentId, string[]> = {
-  LID: [],
-  LABEL: [],
-  WICK: [],
-  WAX: [],
-  FRAGRANCE: [],
-  CONTAINER: [],
+export const CANDLE_NODES: Record<Exclude<CandleComponentId, "FRAGRANCE">, string> = {
+  LID: "LID",
+  LABEL: "LABEL",
+  WICK: "WICK",
+  WAX: "WAX",
+  CONTAINER: "CONTAINER",
 };
 
 /** Exploded-view offsets used by the 2D fallback, in viewBox units (positive y = down). */

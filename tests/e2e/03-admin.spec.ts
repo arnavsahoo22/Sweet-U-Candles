@@ -115,3 +115,14 @@ test("17. reports export as CSV and PDF", async ({ page }) => {
   expect(pdf.headers()["content-type"]).toContain("application/pdf");
   expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
 });
+
+test("17b. the email list shows quiz sign-ups and only offers people who agreed", async ({ page }) => {
+  // Test 4b left "Quinn Tester" with the marketing box empty.
+  await page.goto("/admin/customers/email-list");
+  const rows = page.getByTestId("email-list-row");
+  await expect(rows.first()).toContainText("Can email");
+  await expect(rows.filter({ hasText: "Quinn Tester" })).toHaveCount(0);
+
+  await page.getByRole("link", { name: /All ScentDNA sign-ups/ }).click();
+  await expect(rows.filter({ hasText: "Quinn Tester" }).first()).toContainText("Do not email");
+});

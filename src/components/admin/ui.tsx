@@ -7,7 +7,7 @@ export function PageHeader({ title, description, actions, children }: { title: s
     <header className="mb-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-[1.75rem] leading-tight text-plum md:text-3xl">{title}</h1>
+          <h1 className="font-display text-[1.75rem] leading-tight text-ink md:text-3xl">{title}</h1>
           {description && <p className="mt-1 max-w-2xl text-sm text-ink-muted">{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -23,7 +23,7 @@ export function Panel({ title, description, actions, children, className, bodyCl
       {(title || actions) && (
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4">
           <div className="min-w-0">
-            {title && <h2 className="text-[0.9375rem] font-semibold text-charcoal">{title}</h2>}
+            {title && <h2 className="text-[0.9375rem] font-semibold text-ink">{title}</h2>}
             {description && <p className="mt-0.5 text-xs text-ink-muted">{description}</p>}
           </div>
           {actions && <div className="flex items-center gap-2">{actions}</div>}
@@ -57,7 +57,7 @@ export function KpiStrip({ items }: { items: { label: string; value: string; del
         <div key={item.label} className="border-b border-r border-line px-5 py-4 [&:nth-child(2n)]:border-r-0 sm:[&:nth-child(2n)]:border-r sm:[&:nth-child(3n)]:border-r-0 xl:[&:nth-child(3n)]:border-r xl:[&:nth-child(6n)]:border-r-0">
           <dt className="text-xs font-medium text-ink-muted" title={item.hint}>{item.label}</dt>
           <dd className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="tabular text-xl font-semibold text-charcoal" data-testid={item.testId}>{item.value}</span>
+            <span className="tabular text-xl font-semibold text-ink" data-testid={item.testId}>{item.value}</span>
             {item.delta !== undefined && <Delta value={item.delta} invert={item.invert} points={item.points} />}
           </dd>
         </div>
@@ -74,7 +74,7 @@ export function RangeTabs({ value, options, hrefFor }: { value: string; options:
           key={o.value}
           href={hrefFor(o.value)}
           aria-current={o.value === value ? "true" : undefined}
-          className={cn("rounded-md px-3 py-1.5 text-xs font-semibold transition-colors", o.value === value ? "bg-surface text-plum shadow-sm" : "text-ink-muted hover:text-charcoal")}
+          className={cn("rounded-md px-3 py-1.5 text-xs font-semibold transition-colors", o.value === value ? "bg-surface text-ink shadow-sm" : "text-ink-muted hover:text-ink")}
           scroll={false}
         >
           {o.label}
@@ -105,7 +105,7 @@ export function BarList({ rows, format, emptyText = "No data for this period." }
   return (
     <ul className="space-y-3">
       {rows.map((row) => {
-        const label = row.href ? <Link href={row.href} className="hover:text-amethyst hover:underline">{row.label}</Link> : row.label;
+        const label = row.href ? <Link href={row.href} className="hover:text-rose hover:underline">{row.label}</Link> : row.label;
         return (
           <li key={row.key} title={row.detail}>
             <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -113,7 +113,7 @@ export function BarList({ rows, format, emptyText = "No data for this period." }
               <span className="tabular shrink-0 font-semibold">{format(row.value)}</span>
             </div>
             <div className="mt-1.5 h-2 rounded-full bg-panel">
-              <div className="h-full rounded-full bg-amethyst" style={{ width: `${Math.max(1.5, (row.value / max) * 100)}%` }} />
+              <div className="h-full rounded-full bg-rose" style={{ width: `${Math.max(1.5, (row.value / max) * 100)}%` }} />
             </div>
             {row.detail && <p className="mt-1 text-xs text-ink-subtle">{row.detail}</p>}
           </li>

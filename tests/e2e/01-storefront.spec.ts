@@ -86,6 +86,14 @@ test.describe("ScentDNA to custom candle", () => {
     await expect(matches.first()).toContainText("%");
   });
 
+  test("4b. leaving a name and email with the result is confirmed", async () => {
+    await page.getByLabel("Name", { exact: true }).fill("Quinn Tester");
+    await page.getByLabel("Email", { exact: true }).fill(uniqueEmail("dna"));
+    await expect(page.getByRole("checkbox", { name: /Email me about new candles/ })).not.toBeChecked();
+    await page.getByRole("button", { name: "Save my ScentDNA" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Thank you, Quinn" })).toBeVisible();
+  });
+
   test("5. Create my scent imports the profile into the Scent Lab", async () => {
     await page.getByRole("link", { name: /Create my scent/ }).first().click();
     await page.waitForURL(/\/scent-lab\?from=dna/);

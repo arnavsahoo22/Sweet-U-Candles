@@ -51,12 +51,12 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <nav aria-label="Inventory view" className="inline-flex flex-wrap rounded-lg border border-line bg-panel p-0.5">
           {VIEWS.map((v) => (
-            <Link key={v.value} href={href({ view: v.value })} aria-current={view === v.value ? "true" : undefined} className={cn("rounded-md px-3 py-1.5 text-xs font-semibold", view === v.value ? "bg-surface text-plum shadow-sm" : "text-ink-muted hover:text-charcoal")}>{v.label}</Link>
+            <Link key={v.value} href={href({ view: v.value })} aria-current={view === v.value ? "true" : undefined} className={cn("rounded-md px-3 py-1.5 text-xs font-semibold", view === v.value ? "bg-surface text-ink shadow-sm" : "text-ink-muted hover:text-ink")}>{v.label}</Link>
           ))}
         </nav>
         <div className="flex flex-wrap items-center gap-3">
           {view !== "history" && (
-            <Link href={href({ filter: lowOnly ? undefined : "low" })} aria-pressed={lowOnly} className={cn("rounded-full border px-3 py-1.5 text-xs font-semibold", lowOnly ? "border-amethyst bg-amethyst text-white" : "border-line-strong text-ink-muted hover:text-charcoal")}>
+            <Link href={href({ filter: lowOnly ? undefined : "low" })} aria-pressed={lowOnly} className={cn("rounded-full border px-3 py-1.5 text-xs font-semibold", lowOnly ? "border-rose bg-rose text-white" : "border-line-strong text-ink-muted hover:text-ink")}>
               Low or out only
             </Link>
           )}
@@ -65,7 +65,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
             {lowOnly && <input type="hidden" name="filter" value="low" />}
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
             <label htmlFor="inv-search" className="sr-only">Search inventory</label>
-            <input id="inv-search" name="q" defaultValue={q} placeholder="Search name or SKU" className="h-9 w-60 rounded-full border border-line-strong bg-surface pl-9 pr-4 text-sm focus:border-amethyst focus:outline-none focus:ring-3 focus:ring-amethyst/15" />
+            <input id="inv-search" name="q" defaultValue={q} placeholder="Search name or SKU" className="h-9 w-60 rounded-full border border-line-strong bg-surface pl-9 pr-4 text-sm focus:border-rose focus:outline-none focus:ring-3 focus:ring-rose/15" />
           </form>
         </div>
       </div>
@@ -90,7 +90,7 @@ async function GoodsTable({ lowOnly, query }: { lowOnly: boolean; query: string 
       <tbody>
         {rows.map(({ v, available }) => (
           <tr key={v.id} className="border-b border-line last:border-0 hover:bg-canvas">
-            <td className={td}><Link href={`/admin/products/${v.product.id}`} className="font-medium hover:text-amethyst hover:underline">{v.product.name}</Link> <span className="text-ink-muted">· {v.label}</span>{!v.active && <span className="ml-1 text-xs text-ink-subtle">(not offered)</span>}{v.product.status === "DRAFT" && <span className="ml-1 text-xs text-ink-subtle">(draft)</span>}</td>
+            <td className={td}><Link href={`/admin/products/${v.product.id}`} className="font-medium hover:text-rose hover:underline">{v.product.name}</Link> <span className="text-ink-muted">· {v.label}</span>{!v.active && <span className="ml-1 text-xs text-ink-subtle">(not offered)</span>}{v.product.status === "DRAFT" && <span className="ml-1 text-xs text-ink-subtle">(draft)</span>}</td>
             <td className={`${td} tabular text-ink-muted`}>{v.sku}</td>
             <td className={`${td} tabular text-right`}>{v.stockOnHand}</td>
             <td className={`${td} tabular text-right text-ink-muted`}>{v.stockReserved}</td>
@@ -156,7 +156,7 @@ async function HistoryTable({ query }: { query: string }) {
               <td className={cn(td, "tabular text-right font-medium", qty > 0 ? "text-success" : qty < 0 ? "text-danger" : "")}>{qty > 0 ? "+" : ""}{unit === "each" ? qty : formatQuantity(qty, unit)}</td>
               <td className={`${td} tabular text-right`}>{unit === "each" ? t.balanceAfter : formatQuantity(t.balanceAfter, unit)}</td>
               <td className={`${td} text-xs text-ink-muted`}>
-                {t.order ? <Link href={`/admin/orders/${t.order.id}`} className="font-medium text-plum hover:underline">{t.order.number}</Link> : null}
+                {t.order ? <Link href={`/admin/orders/${t.order.id}`} className="font-medium text-ink hover:underline">{t.order.number}</Link> : null}
                 {t.note && <span className="block">{t.note}</span>}
                 {actor && <span className="block text-ink-subtle">by {actor}</span>}
               </td>

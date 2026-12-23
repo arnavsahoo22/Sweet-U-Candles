@@ -171,7 +171,7 @@ export function CostBreakdownClient({
           <ul className="mt-4 flex flex-wrap gap-2" aria-label="Parts">
             {components.map((c) => (
               <li key={c.id}>
-                <button type="button" onClick={() => setSelected(c.id)} aria-pressed={selected === c.id} className={cn("rounded-full border px-3 py-1 text-xs font-medium transition-colors", selected === c.id ? "border-amethyst bg-amethyst text-white" : "border-line-strong text-ink-muted hover:border-amethyst hover:text-plum")}>
+                <button type="button" onClick={() => setSelected(c.id)} aria-pressed={selected === c.id} className={cn("rounded-full border px-3 py-1 text-xs font-medium transition-colors", selected === c.id ? "border-rose bg-rose text-white" : "border-line-strong text-ink-muted hover:border-rose hover:text-ink")}>
                   {c.label} · <span className="tabular">{formatCents(c.costCents)}</span>
                   {sim.limitingComponent === c.id && <span className="ml-1">(limits capacity)</span>}
                 </button>
@@ -200,12 +200,12 @@ export function CostBreakdownClient({
                           Unit cost
                           <span className="relative">
                             <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-subtle">$</span>
-                            <input inputMode="decimal" value={costFields[line.materialId]} onChange={(e) => setCostFields((f) => ({ ...f, [line.materialId]: e.target.value }))} className={cn("tabular h-8 w-24 rounded-md border bg-surface pl-5 pr-2 text-sm text-charcoal focus:border-amethyst focus:outline-none focus:ring-3 focus:ring-amethyst/15", simulatedMicros[line.materialId] !== savedCosts[line.materialId] ? "border-amethyst bg-lilac-soft" : "border-line-strong")} aria-label={`${line.name} cost per ${scale.label}`} />
+                            <input inputMode="decimal" value={costFields[line.materialId]} onChange={(e) => setCostFields((f) => ({ ...f, [line.materialId]: e.target.value }))} className={cn("tabular h-8 w-24 rounded-md border bg-surface pl-5 pr-2 text-sm text-ink focus:border-rose focus:outline-none focus:ring-3 focus:ring-rose/15", simulatedMicros[line.materialId] !== savedCosts[line.materialId] ? "border-rose bg-blush-soft" : "border-line-strong")} aria-label={`${line.name} cost per ${scale.label}`} />
                           </span>
                           per {scale.label}
                         </label>
-                        <span className="text-xs text-ink-muted">On hand <span className="tabular font-medium text-charcoal">{formatQuantity(line.availableQuantity, line.baseUnit)}</span></span>
-                        <span className="text-xs text-ink-muted">Capacity <span className="tabular font-medium text-charcoal">{Number.isFinite(line.capacity) ? line.capacity.toLocaleString("en-US") : "∞"}</span></span>
+                        <span className="text-xs text-ink-muted">On hand <span className="tabular font-medium text-ink">{formatQuantity(line.availableQuantity, line.baseUnit)}</span></span>
+                        <span className="text-xs text-ink-muted">Capacity <span className="tabular font-medium text-ink">{Number.isFinite(line.capacity) ? line.capacity.toLocaleString("en-US") : "∞"}</span></span>
                         {line.isLowStock && <StatusTag tone="warning">Low stock</StatusTag>}
                         {(materialUsage[line.materialId] ?? 0) > 1 && <span className="text-xs text-ink-subtle">Used by {materialUsage[line.materialId]} sizes</span>}
                       </div>
@@ -224,11 +224,11 @@ export function CostBreakdownClient({
                 { label: "Overhead", value: overhead, set: setOverhead, prefix: "$" },
                 { label: "Target margin", value: margin, set: setMargin, suffix: "%" },
               ].map((f) => (
-                <label key={f.label} className="text-xs font-semibold text-charcoal">
+                <label key={f.label} className="text-xs font-semibold text-ink">
                   {f.label}
                   <span className="relative mt-1 block">
                     {f.prefix && <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm font-normal text-ink-subtle">{f.prefix}</span>}
-                    <input inputMode="decimal" value={f.value} onChange={(e) => f.set(e.target.value)} className={cn("tabular h-9 w-full rounded-md border border-line-strong bg-surface text-sm font-normal focus:border-amethyst focus:outline-none focus:ring-3 focus:ring-amethyst/15", f.prefix ? "pl-6 pr-2" : "pl-2.5 pr-6")} />
+                    <input inputMode="decimal" value={f.value} onChange={(e) => f.set(e.target.value)} className={cn("tabular h-9 w-full rounded-md border border-line-strong bg-surface text-sm font-normal focus:border-rose focus:outline-none focus:ring-3 focus:ring-rose/15", f.prefix ? "pl-6 pr-2" : "pl-2.5 pr-6")} />
                     {f.suffix && <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-sm font-normal text-ink-subtle">{f.suffix}</span>}
                   </span>
                 </label>
@@ -247,7 +247,7 @@ export function CostBreakdownClient({
               <div className="rounded-lg bg-panel px-4 py-3 text-sm">
                 <p className="text-xs font-medium text-ink-muted">Production capacity</p>
                 <p className="tabular mt-1 text-lg font-semibold">{sim.capacity !== null ? `${sim.capacity.toLocaleString("en-US")} candles` : "Unlimited"}</p>
-                {limitingLine && <p className="mt-0.5 text-xs text-ink-muted">Limited by <strong className="text-charcoal">{limitingLine.name}</strong> ({formatQuantity(limitingLine.availableQuantity, limitingLine.baseUnit)} on hand)</p>}
+                {limitingLine && <p className="mt-0.5 text-xs text-ink-muted">Limited by <strong className="text-ink">{limitingLine.name}</strong> ({formatQuantity(limitingLine.availableQuantity, limitingLine.baseUnit)} on hand)</p>}
               </div>
               <div className="rounded-lg bg-panel px-4 py-3 text-sm">
                 <p className="text-xs font-medium text-ink-muted">Projected profit, next {horizonWeeks} weeks</p>

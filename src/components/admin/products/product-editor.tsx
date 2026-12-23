@@ -11,7 +11,7 @@ import { CANDLE_PRESETS } from "@/lib/catalog/candle-presets";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/field";
 import { toast } from "@/components/ui/toast";
-import { CandleIllustration } from "@/components/visualization";
+import { CandleStill } from "@/components/visualization";
 import { Panel } from "@/components/admin/ui";
 import { cn } from "@/lib/cn";
 
@@ -231,7 +231,7 @@ export function ProductEditor({ product, materials, defaultThreshold }: { produc
               );
             })}
           </div>
-          <p className="mt-4 text-sm text-ink-muted">{dominant ? <>Listed in the shop as <strong className="text-charcoal">{DIMENSION_LABELS[dominant]}</strong> (its strongest family).</> : "Move at least one slider above 0."}</p>
+          <p className="mt-4 text-sm text-ink-muted">{dominant ? <>Listed in the shop as <strong className="text-ink">{DIMENSION_LABELS[dominant]}</strong> (its strongest family).</> : "Move at least one slider above 0."}</p>
           <div className="mt-6 grid gap-4 border-t border-line pt-5 sm:grid-cols-3">
             <Field label="Top notes" error={err("topNotes")}>{(p) => <Input {...p} value={form.topNotes} onChange={(e) => set("topNotes", e.target.value)} />}</Field>
             <Field label="Heart notes" error={err("heartNotes")}>{(p) => <Input {...p} value={form.heartNotes} onChange={(e) => set("heartNotes", e.target.value)} />}</Field>
@@ -308,10 +308,10 @@ export function ProductEditor({ product, materials, defaultThreshold }: { produc
 
       <aside className="space-y-6 xl:sticky xl:top-24 xl:self-start">
         <Panel title="Appearance">
-          <div className="relative mx-auto flex aspect-[4/4.4] w-full max-w-[240px] items-end justify-center overflow-hidden rounded-lg bg-lilac-soft p-4">
-            {imagePath ? <Image src={imagePath} alt={`${form.name} photo`} fill className="object-cover" unoptimized sizes="240px" /> : <CandleIllustration presetKey={form.imagePreset} name={form.name || "New candle"} lit className="h-auto w-full" title="" />}
+          <div className="relative mx-auto flex aspect-[4/4.4] w-full max-w-[240px] items-end justify-center overflow-hidden rounded-lg bg-blush-soft p-4">
+            {imagePath ? <Image src={imagePath} alt={`${form.name} photo`} fill className="object-cover" unoptimized sizes="240px" /> : <CandleStill sizes="240px" />}
           </div>
-          <Field label="Illustration style" className="mt-4" hint="Used whenever no photo is uploaded.">
+          <Field label="Wax color" className="mt-4" hint="Tints the wax of the 3D candle in the shop.">
             {(p) => (
               <Select {...p} value={form.imagePreset} onChange={(e) => set("imagePreset", e.target.value)}>
                 {CANDLE_PRESETS.map((preset) => <option key={preset.key} value={preset.key}>{preset.label}</option>)}

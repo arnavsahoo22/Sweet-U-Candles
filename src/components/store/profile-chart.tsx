@@ -35,7 +35,7 @@ export function ProfilePetals({ profile, className, tone = "light", compareTo, l
         ))}
         {comparePct &&
           SCENT_DIMENSIONS.map((d, i) => <path key={`c-${d}`} d={petal(comparePct[d], i, max)} fill="none" stroke={ink} strokeOpacity="0.55" strokeDasharray="3 3" />)}
-        <circle cx={cx} cy={cy} r="6" fill={tone === "dark" ? "#C79A63" : "#78506F"} />
+        <circle cx={cx} cy={cy} r="6" fill={tone === "dark" ? "#C79A63" : "#8a2550"} />
         {labels && SCENT_DIMENSIONS.map((d, i) => {
           const angle = (i / SCENT_DIMENSIONS.length) * Math.PI * 2 - Math.PI / 2;
           const x = Math.round((cx + Math.cos(angle) * 146) * 100) / 100;
@@ -72,7 +72,7 @@ export function ProfileLegend({ profile, className }: { profile: ScentProfile; c
         <li key={d} className="flex items-center gap-2">
           <span className="size-2.5 rounded-full" style={{ background: DIMENSION_COLORS[d] }} aria-hidden />
           <span className="text-ink-muted">{DIMENSION_LABELS[d]}</span>
-          <span className="tabular ml-auto font-semibold text-charcoal">{pct[d]}%</span>
+          <span className="tabular ml-auto font-semibold text-ink">{pct[d]}%</span>
         </li>
       ))}
     </ul>

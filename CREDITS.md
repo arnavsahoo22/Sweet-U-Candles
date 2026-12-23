@@ -2,9 +2,14 @@
 
 ## Brand
 
-The colour palette, typefaces and logo direction come from the Sweet U Candles brand board
-(`docs/reference/brand-board.png`). The U-and-flame logo, candle illustrations, ScentDNA answer
-scenes and decorative marks are drawn in code (SVG) for this project.
+The logo direction comes from the Sweet U Candles brand board
+(`docs/reference/brand-board.png`). The U-and-flame logo and decorative marks are drawn in code
+(SVG) for this project.
+
+## 3D models and renders
+
+The candle, cabinet, Scent Lab station and ScentDNA strand were made in Blender for this project,
+and the films and frames in `public/renders/` were rendered from them.
 
 ## Typefaces
 
@@ -12,8 +17,8 @@ Both are self-hosted through Fontsource, so no font is fetched from the internet
 
 | Typeface | Designer | Licence |
 | --- | --- | --- |
-| Playfair Display | Claus Eggers Sørensen | SIL Open Font License 1.1 |
-| Montserrat | Julieta Ulanovsky and contributors | SIL Open Font License 1.1 |
+| Imbue | The Imbue Project Authors | SIL Open Font License 1.1 |
+| Hanken Grotesk | The Hanken Grotesk Project Authors | SIL Open Font License 1.1 |
 
 ## Icons
 
@@ -28,6 +33,10 @@ Both are self-hosted through Fontsource, so no font is fetched from the internet
 | Prisma (client and CLI) | 6.19.3 | Apache-2.0 |
 | Zod | 3.25.76 | MIT |
 | Zustand | 5.1.0 | MIT |
+| three.js | 0.180.0 | MIT |
+| React Three Fiber | 9.8.2 | MIT |
+| Motion | 12.43.0 | MIT |
+| Lenis | 1.3.32 | MIT |
 | Recharts | 2.15.4 | MIT |
 | pdf-lib | 1.17.1 | MIT |
 | bcryptjs | 3.0.3 | BSD-3-Clause |
@@ -38,6 +47,7 @@ Both are self-hosted through Fontsource, so no font is fetched from the internet
 | Playwright | 1.66.1 | Apache-2.0 |
 | ESLint | 9.39.5 | MIT |
 | tsx | 4.23.16 | MIT |
+| esbuild | 0.28.2 | MIT |
 
 ## Data
 
@@ -48,5 +58,5 @@ illustrative estimates, not supplier quotes.
 
 ## Images
 
-No stock photography is used. Product images are SVG illustrations unless an administrator
-uploads a photo.
+No stock photography is used. Product images are renders of the candle model unless an
+administrator uploads a photo.

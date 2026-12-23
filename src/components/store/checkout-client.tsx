@@ -75,11 +75,11 @@ export function CheckoutClient({ cart, settings, prefill, signedIn }: { cart: Ca
         <FormError message={formError} />
         {!signedIn && (
           <p className="text-sm text-ink-muted">
-            Have an account? <Link href="/login?next=/checkout" className="font-semibold text-amethyst-dark underline underline-offset-2">Sign in</Link> to track this order from your account.
+            Have an account? <Link href="/login?next=/checkout" className="font-semibold text-rose-deep underline underline-offset-2">Sign in</Link> to track this order from your account.
           </p>
         )}
         <section aria-labelledby="contact-heading">
-          <h2 id="contact-heading" className="font-display text-xl text-plum">Contact</h2>
+          <h2 id="contact-heading" className="font-display text-xl text-ink">Contact</h2>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             <Field label="Full name" error={errors.customerName} className="sm:col-span-2">{(p) => <Input {...p} autoComplete="name" value={form.customerName} onChange={update("customerName")} />}</Field>
             <Field label="Email" error={errors.email} hint="We'll send order updates here (simulated).">{(p) => <Input {...p} type="email" autoComplete="email" value={form.email} onChange={update("email")} />}</Field>
@@ -88,7 +88,7 @@ export function CheckoutClient({ cart, settings, prefill, signedIn }: { cart: Ca
         </section>
 
         <section aria-labelledby="fulfillment-heading">
-          <h2 id="fulfillment-heading" className="font-display text-xl text-plum">Pickup or delivery</h2>
+          <h2 id="fulfillment-heading" className="font-display text-xl text-ink">Pickup or delivery</h2>
           <div className="mt-5 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Fulfillment method">
             {settings.pickupEnabled && (
               <MethodOption checked={method === "PICKUP"} onSelect={() => setMethod("PICKUP")} icon={<Store className="size-5" />} title="Pickup" detail="Free · we'll confirm when it's ready" />
@@ -99,7 +99,7 @@ export function CheckoutClient({ cart, settings, prefill, signedIn }: { cart: Ca
           </div>
           {errors.fulfillmentMethod && <p role="alert" className="mt-2 text-xs font-medium text-danger">{errors.fulfillmentMethod}</p>}
           {method === "PICKUP" ? (
-            <p className="mt-4 rounded-md bg-lilac-soft px-4 py-3 text-sm text-ink-muted">{settings.pickupInstructions} <span className="block text-xs text-ink-subtle">{settings.addressLine}</span></p>
+            <p className="mt-4 rounded-md bg-blush-soft px-4 py-3 text-sm text-ink-muted">{settings.pickupInstructions} <span className="block text-xs text-ink-subtle">{settings.addressLine}</span></p>
           ) : (
             <div className="mt-5 grid gap-5 sm:grid-cols-6">
               <Field label="Street address" error={errors.addressLine1} className="sm:col-span-6">{(p) => <Input {...p} autoComplete="street-address" value={form.addressLine1} onChange={update("addressLine1")} />}</Field>
@@ -112,10 +112,10 @@ export function CheckoutClient({ cart, settings, prefill, signedIn }: { cart: Ca
         </section>
 
         <section aria-labelledby="payment-heading">
-          <h2 id="payment-heading" className="font-display text-xl text-plum">Payment</h2>
+          <h2 id="payment-heading" className="font-display text-xl text-ink">Payment</h2>
           <div className="mt-5 rounded-lg border border-line bg-surface p-5">
-            <p className="flex items-center gap-2 text-sm font-semibold"><Lock className="size-4 text-amethyst" aria-hidden /> Simulated payment</p>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">This demonstration store does not collect card details or charge anything. Placing the order records a simulated payment of <strong className="tabular text-charcoal">{formatCents(totals.totalCents)}</strong>.</p>
+            <p className="flex items-center gap-2 text-sm font-semibold"><Lock className="size-4 text-rose" aria-hidden /> Simulated payment</p>
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">This demonstration store does not collect card details or charge anything. Placing the order records a simulated payment of <strong className="tabular text-ink">{formatCents(totals.totalCents)}</strong>.</p>
             <Checkbox className="mt-4" label="I understand this payment is simulated" checked={paymentConfirmed} onChange={(e) => setPaymentConfirmed(e.target.checked)} aria-invalid={Boolean(errors.paymentConfirmed)} />
             {errors.paymentConfirmed && <p role="alert" className="mt-2 text-xs font-medium text-danger">{errors.paymentConfirmed}</p>}
           </div>
@@ -157,8 +157,8 @@ export function CheckoutClient({ cart, settings, prefill, signedIn }: { cart: Ca
 
 function MethodOption({ checked, onSelect, icon, title, detail }: { checked: boolean; onSelect: () => void; icon: React.ReactNode; title: string; detail: string }) {
   return (
-    <button type="button" role="radio" aria-checked={checked} onClick={onSelect} className={cn("flex items-start gap-3 rounded-lg border p-4 text-left transition-colors", checked ? "border-amethyst bg-lilac-soft" : "border-line-strong bg-surface hover:border-mauve")}>
-      <span className={cn("mt-0.5", checked ? "text-amethyst" : "text-ink-subtle")} aria-hidden>{icon}</span>
+    <button type="button" role="radio" aria-checked={checked} onClick={onSelect} className={cn("flex items-start gap-3 rounded-lg border p-4 text-left transition-colors", checked ? "border-rose bg-blush-soft" : "border-line-strong bg-surface hover:border-petal")}>
+      <span className={cn("mt-0.5", checked ? "text-rose" : "text-ink-subtle")} aria-hidden>{icon}</span>
       <span>
         <span className="block text-sm font-semibold">{title}</span>
         <span className="mt-0.5 block text-xs text-ink-muted">{detail}</span>

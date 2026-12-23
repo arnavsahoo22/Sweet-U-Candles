@@ -28,7 +28,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
 
   return (
     <div>
-      <Link href="/admin/orders" className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-ink-muted hover:text-plum"><ChevronLeft className="size-4" aria-hidden /> Orders</Link>
+      <Link href="/admin/orders" className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-ink-muted hover:text-ink"><ChevronLeft className="size-4" aria-hidden /> Orders</Link>
       <PageHeader
         title={order.number}
         description={`Placed ${formatDateTime(order.placedAt)} · ${order.user ? "Account customer" : "Guest checkout"} · ${order.fulfillmentMethod === "PICKUP" ? "Pickup" : "Delivery"}`}
@@ -47,7 +47,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
         <Panel title="Customer">
           <p className="text-sm font-semibold">{order.customerName}</p>
           <p className="text-sm text-ink-muted">{order.email}<br />{order.phone}</p>
-          {order.user ? <Link href={`/admin/customers/${order.user.id}`} className="mt-3 inline-block text-sm font-semibold text-amethyst hover:underline">View customer profile</Link> : <p className="mt-3 text-xs text-ink-subtle">Guest checkout (no account).</p>}
+          {order.user ? <Link href={`/admin/customers/${order.user.id}`} className="mt-3 inline-block text-sm font-semibold text-rose hover:underline">View customer profile</Link> : <p className="mt-3 text-xs text-ink-subtle">Guest checkout (no account).</p>}
         </Panel>
         <Panel title="History" bodyClassName="p-0">
           <ol className="divide-y divide-line text-sm">

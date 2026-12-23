@@ -10,7 +10,7 @@ const tones: Record<Tone, string> = {
   success: "bg-success-soft text-success",
   warning: "bg-warning-soft text-warning",
   danger: "bg-danger-soft text-danger",
-  brand: "bg-lilac-soft text-amethyst-dark",
+  brand: "bg-blush-soft text-rose-deep",
 };
 
 const dots: Record<Tone, string> = {
@@ -19,7 +19,7 @@ const dots: Record<Tone, string> = {
   success: "bg-success",
   warning: "bg-warning",
   danger: "bg-danger",
-  brand: "bg-amethyst",
+  brand: "bg-rose",
 };
 
 /** Small status label: colored dot + text, so meaning never depends on color alone. */

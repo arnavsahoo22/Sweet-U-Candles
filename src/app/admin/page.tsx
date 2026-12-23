@@ -68,7 +68,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
-        <Panel title="Net sales" description={`By ${granularity} · ${formatCents(m.netSalesCents)} total`} actions={<Link href="/admin/analytics" className="text-xs font-semibold text-amethyst hover:underline">Sales analytics</Link>}>
+        <Panel title="Net sales" description={`By ${granularity} · ${formatCents(m.netSalesCents)} total`} actions={<Link href="/admin/analytics" className="text-xs font-semibold text-rose hover:underline">Sales analytics</Link>}>
           <TrendChart data={series} kind="money" title="Net sales over time" valueLabel="Net sales" />
         </Panel>
         <Panel title="Needs attention" bodyClassName="p-0">
@@ -82,7 +82,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
               <li key={row.label}>
                 <Link href={row.href} className="flex items-center justify-between px-5 py-3 hover:bg-canvas">
                   <span>{row.label}</span>
-                  <span className={row.n ? "tabular rounded-full bg-lilac px-2.5 py-0.5 text-xs font-semibold text-plum" : "tabular text-xs text-ink-subtle"}>{row.n}</span>
+                  <span className={row.n ? "tabular rounded-full bg-blush px-2.5 py-0.5 text-xs font-semibold text-ink" : "tabular text-xs text-ink-subtle"}>{row.n}</span>
                 </Link>
               </li>
             ))}
@@ -91,7 +91,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
               <p className="mt-1 text-xs text-ink-muted">
                 {lowVariants.length} candle {lowVariants.length === 1 ? "size" : "sizes"} and {lowMaterials.length} {lowMaterials.length === 1 ? "material" : "materials"} at or below their low-stock threshold.
               </p>
-              <Link href="/admin/products/inventory?filter=low" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-amethyst hover:underline">Review inventory <ArrowRight className="size-3" aria-hidden /></Link>
+              <Link href="/admin/products/inventory?filter=low" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-rose hover:underline">Review inventory <ArrowRight className="size-3" aria-hidden /></Link>
             </li>
           </ul>
           <div className="grid grid-cols-2 gap-2 border-t border-line p-4">
@@ -104,13 +104,13 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <Panel title="Recent orders" className="xl:col-span-2" bodyClassName="p-0" actions={<Link href="/admin/orders" className="text-xs font-semibold text-amethyst hover:underline">All orders</Link>}>
+        <Panel title="Recent orders" className="xl:col-span-2" bodyClassName="p-0" actions={<Link href="/admin/orders" className="text-xs font-semibold text-rose hover:underline">All orders</Link>}>
           <Table caption="Recent orders">
             <thead className="border-b border-line bg-canvas"><tr><th className={th}>Order</th><th className={th}>Customer</th><th className={th}>Placed</th><th className={th}>Status</th><th className={`${th} text-right`}>Total</th></tr></thead>
             <tbody>
               {recent.map((o) => (
                 <tr key={o.id} className="border-b border-line last:border-0 hover:bg-canvas">
-                  <td className={td}><Link href={`/admin/orders/${o.id}`} className="font-semibold text-plum hover:underline">{o.number}</Link></td>
+                  <td className={td}><Link href={`/admin/orders/${o.id}`} className="font-semibold text-ink hover:underline">{o.number}</Link></td>
                   <td className={td}>{o.customerName}</td>
                   <td className={`${td} whitespace-nowrap text-ink-muted`}>{formatDateTime(o.placedAt)}</td>
                   <td className={td}><OrderStatusTag status={o.status} /></td>
@@ -126,7 +126,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <Panel title="Restock forecast" description={`Products to reorder within 7 days (4-week forecast, ${forecasts.settings.productionLeadDays}-day production lead time)`} bodyClassName="p-0" actions={<Link href="/admin/analytics/forecast" className="text-xs font-semibold text-amethyst hover:underline">Forecasting</Link>}>
+        <Panel title="Restock forecast" description={`Products to reorder within 7 days (4-week forecast, ${forecasts.settings.productionLeadDays}-day production lead time)`} bodyClassName="p-0" actions={<Link href="/admin/analytics/forecast" className="text-xs font-semibold text-rose hover:underline">Forecasting</Link>}>
           {reorderSoon.length === 0 ? (
             <p className="px-5 py-6 text-sm text-ink-muted">No products need restocking this week.</p>
           ) : (

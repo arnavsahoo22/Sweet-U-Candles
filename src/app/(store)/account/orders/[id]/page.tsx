@@ -18,12 +18,12 @@ export default async function AccountOrderPage({ params }: { params: Promise<{ i
   if (!order) notFound();
   return (
     <div>
-      <Link href="/account/orders" className="inline-flex items-center gap-1 text-sm font-medium text-ink-muted hover:text-plum">
+      <Link href="/account/orders" className="inline-flex items-center gap-1 text-sm font-medium text-ink-muted hover:text-ink">
         <ChevronLeft className="size-4" aria-hidden /> All orders
       </Link>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-display text-3xl text-plum" data-testid="order-number">{order.number}</h2>
+          <h2 className="font-display text-3xl text-ink" data-testid="order-number">{order.number}</h2>
           <p className="mt-1 text-sm text-ink-muted">Placed {order.placedAt.toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" })}</p>
         </div>
         <OrderActions
@@ -52,7 +52,7 @@ export default async function AccountOrderPage({ params }: { params: Promise<{ i
       </div>
       {order.events.length > 0 && (
         <section aria-labelledby="history-heading" className="mt-12 max-w-2xl">
-          <h2 id="history-heading" className="font-display text-xl text-plum">History</h2>
+          <h2 id="history-heading" className="font-display text-xl text-ink">History</h2>
           <ol className="mt-4 space-y-3 text-sm">
             {[...order.events].reverse().map((event) => (
               <li key={event.id} className="flex gap-4">

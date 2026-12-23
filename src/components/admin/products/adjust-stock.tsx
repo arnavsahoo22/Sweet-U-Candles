@@ -53,7 +53,7 @@ export function AdjustStockButton({ target, id, name, unit, onHand, reserved = 0
             {(p) => <Input {...p} inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/[^\d.-]/g, ""))} autoFocus />}
           </Field>
           <Field label="Note" optional>{(p) => <Input {...p} value={note} maxLength={200} placeholder={type === "RESTOCK" ? "Supplier invoice or batch number" : "Reason, e.g. damaged in storage"} onChange={(e) => setNote(e.target.value)} />}</Field>
-          {preview !== null && <p className="tabular text-sm text-ink-muted">New on-hand count: <strong className={preview < Math.max(0, reserved) ? "text-danger" : "text-charcoal"}>{Math.round(preview * 100) / 100} {unitLabel}</strong></p>}
+          {preview !== null && <p className="tabular text-sm text-ink-muted">New on-hand count: <strong className={preview < Math.max(0, reserved) ? "text-danger" : "text-ink"}>{Math.round(preview * 100) / 100} {unitLabel}</strong></p>}
         </div>
       </Dialog>
     </>

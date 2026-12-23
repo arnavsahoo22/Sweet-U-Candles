@@ -41,7 +41,7 @@ export function ReportBuilder({ types, initial, allColumns }: { types: { value: 
           <Field label="To">{(p) => <Input {...p} type="date" value={state.to} disabled={!dated} onChange={(e) => setState((s) => ({ ...s, to: e.target.value }))} />}</Field>
           <Field label="Group by">{(p) => <Select {...p} value={state.group} disabled={state.type !== "sales"} onChange={(e) => setState((s) => ({ ...s, group: e.target.value }))}><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option></Select>}</Field>
           <div className="flex items-end gap-2 pb-0.5">
-            {[30, 90, 182].map((d) => <button key={d} type="button" disabled={!dated} onClick={() => setRange(d)} className="h-11 rounded-full border border-line-strong px-3 text-xs font-semibold text-ink-muted hover:border-amethyst hover:text-plum disabled:opacity-40">{d === 182 ? "6 mo" : `${d} d`}</button>)}
+            {[30, 90, 182].map((d) => <button key={d} type="button" disabled={!dated} onClick={() => setRange(d)} className="h-11 rounded-full border border-line-strong px-3 text-xs font-semibold text-ink-muted hover:border-rose hover:text-ink disabled:opacity-40">{d === 182 ? "6 mo" : `${d} d`}</button>)}
           </div>
         </div>
         {state.type === "orders" && <Checkbox label="Include cancelled orders" checked={state.includeCancelled} onChange={(e) => setState((s) => ({ ...s, includeCancelled: e.target.checked }))} />}

@@ -65,7 +65,7 @@ export function ConsentToggle({ initial, unsubscribedAt }: { initial: boolean; u
           }}
           className="peer sr-only"
         />
-        <span aria-hidden className="relative mt-0.5 h-6 w-11 shrink-0 rounded-full bg-line-strong transition-colors duration-200 peer-checked:bg-amethyst peer-focus-visible:ring-3 peer-focus-visible:ring-amethyst/30 after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-5" />
+        <span aria-hidden className="relative mt-0.5 h-6 w-11 shrink-0 rounded-full bg-line-strong transition-colors duration-200 peer-checked:bg-rose peer-focus-visible:ring-3 peer-focus-visible:ring-rose/30 after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-5" />
       </label>
       {!consent && unsubscribedAt && <p className="mt-3 text-xs text-ink-subtle">Unsubscribed {new Date(unsubscribedAt).toLocaleDateString("en-US", { dateStyle: "medium" })}.</p>}
     </div>

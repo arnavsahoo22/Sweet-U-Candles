@@ -40,7 +40,7 @@ export default async function CrmPage({ searchParams }: { searchParams: Promise<
               {campaigns.map((c) => (
                 <tr key={c.id} className="border-b border-line last:border-0" data-testid="campaign-row">
                   <td className={`${td} whitespace-nowrap text-ink-muted`}>{formatDateTime(c.createdAt)}<span className="block text-xs text-ink-subtle">by {c.createdBy.name}</span></td>
-                  <td className={td}><Link href={`/admin/products/${c.product.id}`} className="hover:text-plum hover:underline">{c.product.name}</Link></td>
+                  <td className={td}><Link href={`/admin/products/${c.product.id}`} className="hover:text-ink hover:underline">{c.product.name}</Link></td>
                   <td className={`${td} max-w-xs text-ink-muted`}><span className="line-clamp-2">{c.subject}</span></td>
                   <td className={`${td} tabular text-right`}>{c.thresholdPct}%</td>
                   <td className={`${td} tabular text-right font-medium`}>{c.recipientCount}</td>

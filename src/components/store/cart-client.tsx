@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState, useTransition } from "react";
 import { AlertTriangle, ArrowRight, Minus, Pencil, Plus, ShoppingBag, Tag, Trash2, X } from "lucide-react";
-import { CandleIllustration } from "@/components/visualization";
+import { CandleStill } from "@/components/visualization";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Segmented } from "@/components/ui/sub-nav";
@@ -43,7 +43,7 @@ export function CartClient({ cart, pickupEnabled, deliveryEnabled }: { cart: Car
             <CartLine key={line.id} line={line} pending={pending} onQuantity={(q) => run(() => updateCartItemAction(line.id, q))} onRemove={() => run(() => removeCartItemAction(line.id))} />
           ))}
         </ul>
-        <Link href="/shop" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-amethyst-dark hover:underline">← Continue shopping</Link>
+        <Link href="/shop" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-rose-deep hover:underline">← Continue shopping</Link>
       </section>
 
       <aside aria-label="Order summary" className="lg:sticky lg:top-24 lg:self-start">
@@ -78,7 +78,7 @@ export function CartClient({ cart, pickupEnabled, deliveryEnabled }: { cart: Car
                 }}
               >
                 <label htmlFor="promo" className="sr-only">Promotion code</label>
-                <input id="promo" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Promotion code" className="h-10 min-w-0 flex-1 rounded-md border border-line-strong px-3 text-sm uppercase placeholder:normal-case focus:border-amethyst focus:outline-none focus:ring-3 focus:ring-amethyst/15" aria-invalid={Boolean(promoError)} aria-describedby={promoError ? "promo-error" : undefined} />
+                <input id="promo" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Promotion code" className="h-10 min-w-0 flex-1 rounded-md border border-line-strong px-3 text-sm uppercase placeholder:normal-case focus:border-rose focus:outline-none focus:ring-3 focus:ring-rose/15" aria-invalid={Boolean(promoError)} aria-describedby={promoError ? "promo-error" : undefined} />
                 <Button type="submit" variant="quiet" size="md" disabled={!code.trim() || pending}>Apply</Button>
               </form>
             )}
@@ -111,14 +111,14 @@ function CartLine({ line, pending, onQuantity, onRemove }: { line: CartLineView;
   const max = line.kind === "CUSTOM" ? 10 : Math.max(line.quantity, line.maxQuantity);
   return (
     <li className="grid grid-cols-[88px_1fr] gap-5 py-6 sm:grid-cols-[112px_1fr_auto]" data-testid="cart-line">
-      <div className="flex aspect-square items-end justify-center overflow-hidden rounded-[2px] bg-lilac-soft p-2">
-        {line.imagePath ? <Image src={line.imagePath} alt="" width={112} height={112} className="object-cover" unoptimized /> : <CandleIllustration presetKey={line.imagePreset} name={line.kind === "CUSTOM" ? undefined : undefined} lit={false} className="h-auto w-full" title="" />}
+      <div className="flex aspect-square items-end justify-center overflow-hidden rounded-[2px] bg-blush-soft p-2">
+        {line.imagePath ? <Image src={line.imagePath} alt="" width={112} height={112} className="object-cover" unoptimized /> : <CandleStill sizes="112px" />}
       </div>
       <div className="min-w-0">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="font-display text-lg leading-tight text-charcoal">
-              {line.slug ? <Link href={`/shop/${line.slug}`} className="hover:text-amethyst">{line.name}</Link> : line.name}
+            <h3 className="font-display text-lg leading-tight text-ink">
+              {line.slug ? <Link href={`/shop/${line.slug}`} className="hover:text-rose">{line.name}</Link> : line.name}
             </h3>
             <p className="mt-0.5 text-xs text-ink-muted">{line.variantLabel}</p>
           </div>
@@ -137,12 +137,12 @@ function CartLine({ line, pending, onQuantity, onRemove }: { line: CartLineView;
         {line.issue && <p role="alert" className="mt-2 flex items-center gap-1.5 text-xs font-medium text-danger"><AlertTriangle className="size-3.5" aria-hidden /> {line.issue}</p>}
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <div className="flex h-9 items-center rounded-full border border-line-strong">
-            <button className="grid size-9 place-items-center rounded-full text-ink-muted hover:text-charcoal disabled:opacity-40" onClick={() => onQuantity(line.quantity - 1)} disabled={pending || line.quantity <= 1} aria-label={`Decrease quantity of ${line.name}`}><Minus className="size-3.5" /></button>
+            <button className="grid size-9 place-items-center rounded-full text-ink-muted hover:text-ink disabled:opacity-40" onClick={() => onQuantity(line.quantity - 1)} disabled={pending || line.quantity <= 1} aria-label={`Decrease quantity of ${line.name}`}><Minus className="size-3.5" /></button>
             <span className="tabular w-8 text-center text-sm font-semibold" aria-label={`Quantity ${line.quantity}`}>{line.quantity}</span>
-            <button className="grid size-9 place-items-center rounded-full text-ink-muted hover:text-charcoal disabled:opacity-40" onClick={() => onQuantity(line.quantity + 1)} disabled={pending || line.quantity >= max} aria-label={`Increase quantity of ${line.name}`}><Plus className="size-3.5" /></button>
+            <button className="grid size-9 place-items-center rounded-full text-ink-muted hover:text-ink disabled:opacity-40" onClick={() => onQuantity(line.quantity + 1)} disabled={pending || line.quantity >= max} aria-label={`Increase quantity of ${line.name}`}><Plus className="size-3.5" /></button>
           </div>
           {line.recipe && (
-            <Link href={`/scent-lab?edit=${line.id}`} className="inline-flex items-center gap-1.5 text-xs font-semibold text-amethyst-dark hover:underline"><Pencil className="size-3.5" aria-hidden /> Edit blend</Link>
+            <Link href={`/scent-lab?edit=${line.id}`} className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-deep hover:underline"><Pencil className="size-3.5" aria-hidden /> Edit blend</Link>
           )}
           <button onClick={onRemove} disabled={pending} className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-danger"><Trash2 className="size-3.5" aria-hidden /> Remove</button>
           <span className="tabular text-xs text-ink-subtle">{formatCents(line.unitPriceCents)} each</span>

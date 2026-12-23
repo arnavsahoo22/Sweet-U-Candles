@@ -15,7 +15,7 @@ export default async function CheckoutPage() {
   const profile = user ? await prisma.customerProfile.findUnique({ where: { userId: user.id } }) : null;
   return (
     <div className="mx-auto max-w-[1180px] px-5 pb-24 pt-12 md:px-8">
-      <h1 className="display-lg text-plum">Checkout</h1>
+      <h1 className="display-lg text-ink">Checkout</h1>
       <CheckoutClient
         cart={cart}
         settings={{ pickupEnabled: settings.pickupEnabled, deliveryEnabled: settings.deliveryEnabled, pickupInstructions: settings.pickupInstructions, addressLine: settings.addressLine }}
