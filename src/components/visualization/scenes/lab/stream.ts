@@ -11,7 +11,7 @@ const VERTEX_SHADER = /* glsl */ `
     float t = mix(uHead, uTail, position.y + 0.5);
     float sideways = 1.0 - (1.0 - t) * (1.0 - t);
     vec3 centre = vec3(mix(uFrom.x, uTo.x, sideways), mix(uFrom.y, uTo.y, pow(t, 1.5)), mix(uFrom.z, uTo.z, sideways));
-    float radius = mix(0.13, 0.075, t);
+    float radius = mix(0.095, 0.065, t);
     vNormalView = normalize(normalMatrix * vec3(position.x, 0.0, position.z));
     gl_Position = projectionMatrix * modelViewMatrix * vec4(centre + vec3(position.x, 0.0, position.z) * radius, 1.0);
   }
@@ -22,7 +22,7 @@ const FRAGMENT_SHADER = /* glsl */ `
   void main() {
     float light = 0.72 + 0.35 * max(0.0, dot(normalize(vNormalView), normalize(vec3(-0.5, 0.4, 0.8))));
     float shine = pow(max(0.0, dot(normalize(vNormalView), normalize(vec3(-0.45, 0.0, 0.9)))), 24.0);
-    gl_FragColor = vec4(uColor * light + shine * 0.45, 1.0);
+    gl_FragColor = vec4(uColor * light + shine * 0.22, 1.0);
     #include <colorspace_fragment>
   }
 `;

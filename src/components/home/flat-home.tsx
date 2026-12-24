@@ -8,12 +8,12 @@ import { CANDLE_PARTS } from "@/lib/motion/home-journey";
 import { HeroCopy, ScentDnaDoorway, type FeaturedCandle } from "./home-journey";
 
 /** The home page without movement or 3D: the same words and links, in ordinary sections. */
-export function FlatHome({ featured }: { featured: FeaturedCandle[] }) {
+export function FlatHome({ featured, signedIn }: { featured: FeaturedCandle[]; signedIn: boolean }) {
   return (
     <div className="mx-auto max-w-[1400px] px-5 md:px-10">
       <section className="grid items-center gap-8 py-12 lg:py-6 lg:min-h-[calc(100dvh-4.5rem)] lg:grid-cols-[1.1fr_1fr]">
         <div>
-          <HeroCopy />
+          <HeroCopy signedIn={signedIn} />
         </div>
         <CandleStill pose="lit" priority alt="Sweet U candle in a black ceramic jar, burning, with its oak lid lifted" className="mx-auto h-auto w-full max-w-[520px] lg:h-[calc(100dvh-7.5rem)] lg:max-h-[650px] lg:w-auto" />
       </section>

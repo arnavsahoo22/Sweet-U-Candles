@@ -17,7 +17,7 @@ const VIEW_HEIGHT = 2 * CAMERA_DISTANCE * Math.tan(MathUtils.degToRad(CAMERA_FOV
 const SIDE_BY_SIDE = 1024;
 
 /** The product page's candle: on the left of wide screens, and above the details on phones. */
-export function ProductScene({ waxTint, view, pose }: ProductSceneProps & { pose: CameraPose }) {
+export function ProductScene({ waxTint, productName, view, pose }: ProductSceneProps & { pose: CameraPose }) {
   const group = useRef<Group>(null);
   const rig = useRef<CandleRig>(null);
   const lid = useRef(0);
@@ -43,7 +43,7 @@ export function ProductScene({ waxTint, view, pose }: ProductSceneProps & { pose
   return (
     <group ref={group}>
       <ContactShadow radius={1.2} position-y={-1} />
-      <CandleModel rigRef={rig} waxTint={waxTint} lit={view.lit} />
+      <CandleModel rigRef={rig} waxTint={waxTint} productName={productName} lit={view.lit} />
     </group>
   );
 }

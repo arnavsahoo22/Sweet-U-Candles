@@ -12,7 +12,7 @@ database, and covered by unit tests, browser tests, or a visual check.
 | Product page | Done | Scent profile, notes, burn details, stock status, 3D candle to turn, zoom and light |
 | ScentDNA questionnaire | Done | Seven questions beside a strand that grows with each answer, keyboard accessible, profile saved to the account, six best matches by the compatibility formula, optional name and email sign-up |
 | Scent Lab | Done | A 3D shelf of oils that pour when picked, up to 3 oils, automatic balancing, locks, live price, import from ScentDNA, recipe suggestions within budget |
-| Cart and checkout | Done | Guest or signed-in, pickup or delivery, promotion codes, simulated card payment, totals recalculated on the server, double-submit protection |
+| Cart and checkout | Done | Sign-in required, pickup or delivery, promotion codes, simulated card payment, totals recalculated on the server, double-submit protection |
 | Order tracking and receipts | Done | Public tracking by order number, receipt PDF |
 | Account | Done | Profile, saved ScentDNA, order history, cancel while Placed or Confirmed, change details while Placed, marketing consent |
 

@@ -1,0 +1,4 @@
+- Presentation instance boots on loopback with a separate SQLite database, cookies, build files, and uploads.
+- Hidden controls, seeded accounts, transactional reset, and the interactive 3D cost viewer are implemented.
+- The Chrome presentation walkthrough, 21 production browser checks, 100 unit tests, lint, type checking, and the production build passed. The normal database was unchanged during the walkthrough.
+- Old Library, matching order handoff cards, sequential Scent Lab pours, and catalog labels are integrated. Chrome verified the two-second handoff and the live label orientation.

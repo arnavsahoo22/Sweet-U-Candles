@@ -6,8 +6,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("12. publishing a draft product makes it appear in the shop", async ({ page, browser }) => {
-  const guest = await (await browser.newContext()).newPage();
-  const hidden = await guest.goto("/shop/rainwater-moss");
+  const shopper = await browser.newPage();
+  await signIn(shopper, "customer");
+  const hidden = await shopper.goto("/shop/rainwater-moss");
   expect(hidden?.status()).toBe(404);
 
   await page.goto("/admin/products");
@@ -15,9 +16,9 @@ test("12. publishing a draft product makes it appear in the shop", async ({ page
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByRole("button", { name: /Unpublish/ })).toBeVisible();
 
-  await guest.goto("/shop");
-  await expect(guest.getByTestId("product-card").filter({ hasText: "Rainwater Moss" })).toBeVisible();
-  await guest.context().close();
+  await shopper.goto("/shop");
+  await expect(shopper.getByTestId("product-card").filter({ hasText: "Rainwater Moss" })).toBeVisible();
+  await shopper.close();
 });
 
 test("13. cost simulation recalculates margin live and can be reset", async ({ page }) => {
@@ -83,6 +84,7 @@ test("16. a new promotion works at checkout and stops working when paused", asyn
   await expect(row).toContainText("Active");
 
   const shopper = await (await browser.newContext()).newPage();
+  await signIn(shopper, "customer");
   await addProductToCart(shopper, "cedar-cabin");
   await shopper.goto("/cart");
   await shopper.getByLabel("Promotion code").fill(code);

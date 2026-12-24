@@ -35,9 +35,11 @@ function vesselFor(label: string, sizeOz: number): CandleVessel {
 }
 
 export function CostBreakdownClient({
-  presetKey, variants, variant, inputs, saved, forecastUnits, horizonWeeks, materialUsage,
+  presetKey, productName, presentation, variants, variant, inputs, saved, forecastUnits, horizonWeeks, materialUsage,
 }: {
   presetKey: string;
+  productName: string;
+  presentation: boolean;
   variants: { id: string; label: string; sizeOz: number }[];
   variant: { id: string; label: string; available: number };
   inputs: CostMaterialInput[];
@@ -166,7 +168,7 @@ export function CostBreakdownClient({
           </label>
         }>
           <div className="mx-auto max-w-[560px]">
-            <ExplodedCostViewer components={components} selectedId={selected} onSelect={setSelected} limitingComponentId={sim.limitingComponent} explode={explode} presetKey={presetKey} vessel={vesselFor(current.label, current.sizeOz)} simulatedIds={changedComponents} />
+            <ExplodedCostViewer components={components} selectedId={selected} onSelect={setSelected} limitingComponentId={sim.limitingComponent} explode={explode} productName={productName} presetKey={presetKey} vessel={vesselFor(current.label, current.sizeOz)} simulatedIds={changedComponents} presentation={presentation} />
           </div>
           <ul className="mt-4 flex flex-wrap gap-2" aria-label="Parts">
             {components.map((c) => (

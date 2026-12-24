@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getCurrentUser } from "@/lib/server/auth";
+import { assertUser } from "@/lib/server/auth";
 import { placeOrder } from "@/lib/server/orders";
 import { checkoutSchema } from "@/lib/domain/validation";
 import { invalid, ok, safeError, type ActionResult } from "./result";
@@ -10,7 +10,7 @@ export async function placeOrderAction(input: Record<string, unknown>): Promise<
   const parsed = checkoutSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   try {
-    const user = await getCurrentUser();
+    const user = await assertUser();
     const result = await placeOrder(parsed.data, user);
     revalidatePath("/", "layout");
     return ok(result);

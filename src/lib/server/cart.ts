@@ -9,8 +9,9 @@ import { computeOrderTotals, customCandlePrice, type OrderTotals, type PricedLin
 import { availableToSell, customMaterialNeeds, findShortfalls, type MaterialNeed } from "@/lib/domain/inventory";
 import { budgetStatus, type BudgetStatus } from "@/lib/domain/budget";
 import type { FulfillmentMethod } from "@/lib/domain/constants";
+import { localDemoEnabled } from "@/lib/demo/config";
 
-export const CART_COOKIE = "suc_cart";
+export const CART_COOKIE = localDemoEnabled() ? "suc_presentation_cart" : "suc_cart";
 
 export interface CartRecipeView {
   recipeId: string;

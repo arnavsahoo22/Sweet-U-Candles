@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { getPublishedProductBySlug, getPublishedProducts, getSavedProfile } from "@/lib/server/catalog";
-import { getCurrentUser } from "@/lib/server/auth";
+import { requireUser } from "@/lib/server/auth";
 import { getCartView } from "@/lib/server/cart";
 import { ProductDetail } from "@/components/store/product-detail";
 import { ProductCard } from "@/components/store/product-card";
@@ -17,10 +17,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const user = await requireUser(`/shop/${encodeURIComponent(slug)}`);
   const product = await getPublishedProductBySlug(slug);
   if (!product) notFound();
-  const [all, user, cart] = await Promise.all([getPublishedProducts(), getCurrentUser(), getCartView()]);
-  const savedProfile = await getSavedProfile(user?.id);
+  const [all, cart, savedProfile] = await Promise.all([getPublishedProducts(), getCartView(), getSavedProfile(user.id)]);
   // Related: the other candles whose fragrance profile is closest to this one.
   const related = all
     .filter((p) => p.id !== product.id)

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { localDemoEnabled } from "@/lib/demo/config";
+import { DEMO_CANDLE_SLUG } from "@/lib/demo/featured";
 import Link from "next/link";
 import { getCampaignHistory, getCrmProducts, getRedeemablePromotions, loadCrmCustomers } from "@/lib/server/admin/customers";
 import { roundScore } from "@/lib/domain/fragrance";
@@ -25,7 +27,7 @@ export default async function CrmPage({ searchParams }: { searchParams: Promise<
           <EmptyState title="No published candles">Publish a candle in Products to build an audience for it.</EmptyState>
         </div>
       ) : (
-        <CrmBuilder products={products} customers={customers} promotions={promotions} initialProductId={product} />
+        <CrmBuilder products={products} customers={customers} promotions={promotions} initialProductId={product ?? (localDemoEnabled() ? products.find((candle) => candle.slug === DEMO_CANDLE_SLUG)?.id : undefined)} />
       )}
 
       <Panel title="Campaign history" description="Every simulated send, newest first." className="mt-8" bodyClassName="">

@@ -1,5 +1,10 @@
 node_modules/
 .next/
+.next-dev/
+.next-demo/
+.next-demo-test/
+.presentation/
+.presentation-test/
 out/
 next-env.d.ts
 *.tsbuildinfo

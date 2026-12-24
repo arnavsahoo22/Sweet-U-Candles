@@ -1,29 +1,22 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Check, RotateCcw } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { useStageLeavesWith, useStageScene, type StageScene } from "@/components/visualization";
 import { cn } from "@/lib/cn";
-import { DIMENSION_COLORS, type ScentDimension } from "@/lib/domain/constants";
 import { rankDimensions } from "@/lib/domain/fragrance";
 import { scentPersonality } from "@/lib/domain/scent-leads";
 import { rungsOfQuestion, strandFromAnswers } from "@/lib/domain/scent-strand";
 import { aggregateAnswers } from "@/lib/domain/scentdna";
-import { SCENTDNA_QUESTIONS, findAnswer, type RawVector } from "@/lib/domain/scentdna-questions";
+import { SCENTDNA_QUESTIONS, findAnswer, type ScentAnswer } from "@/lib/domain/scentdna-questions";
 import { useHydrated, useScentStore } from "@/lib/stores/scent-store";
 import { StrandPoster } from "./strand-poster";
 
 const TOTAL = SCENTDNA_QUESTIONS.length;
-/** Long enough to watch the new rungs start to grow before the next question arrives. */
-const ADVANCE_MS = 750;
-
-function strongestFamilies(vector: RawVector): [ScentDimension, ScentDimension] {
-  const [first, second] = rankDimensions({ floral: 0, woody: 0, sweet: 0, fresh: 0, citrus: 0, earthy: 0, ...vector });
-  return [first.dimension, second.dimension];
-}
 
 export function ScentDnaQuiz() {
   const router = useRouter();
@@ -31,10 +24,17 @@ export function ScentDnaQuiz() {
   const { answers, setAnswer, complete, profile, reset } = useScentStore();
   const [step, setStep] = useState(0);
   const [started, setStarted] = useState(false);
+  const [showSavedAnswer, setShowSavedAnswer] = useState(true);
   const [preview, setPreview] = useState<string | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const advanceTimer = useRef<number | undefined>(undefined);
+  const focusQuestion = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!focusQuestion.current) return;
+    focusQuestion.current = false;
+    headingRef.current?.focus();
+  }, [step]);
 
   // Resume where a guest left off (first unanswered question).
   useEffect(() => {
@@ -45,27 +45,32 @@ export function ScentDnaQuiz() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated]);
 
-  useEffect(() => () => window.clearTimeout(advanceTimer.current), []);
-
   const question = SCENTDNA_QUESTIONS[step];
-  const selected = answers[question.id];
+  const selected = showSavedAnswer ? answers[question.id] : undefined;
   const answeredCount = SCENTDNA_QUESTIONS.filter((q) => answers[q.id]).length;
   const isLast = step === TOTAL - 1;
   const returning = hydrated && profile !== null && !started;
 
   const strand = useMemo(() => strandFromAnswers(answers), [answers]);
   const considered = findAnswer(question.id, preview ?? selected ?? "");
-  const mood = considered ? strongestFamilies(considered.vector)[0] : null;
+  const mood = considered
+    ? rankDimensions({ floral: 0, woody: 0, sweet: 0, fresh: 0, citrus: 0, earthy: 0, ...considered.vector })[0].dimension
+    : null;
   const { from, to } = rungsOfQuestion(step);
   const focusRung = (from + to) / 2;
   useStageLeavesWith(sectionRef);
   useStageScene(useMemo((): StageScene => ({ kind: "scentdna", strand, focusRung, view: returning ? "result" : "quiz", mood }), [strand, focusRung, returning, mood]));
 
   const goTo = (next: number) => {
-    window.clearTimeout(advanceTimer.current);
     setPreview(null);
-    setStep(Math.max(0, Math.min(TOTAL - 1, next)));
-    requestAnimationFrame(() => headingRef.current?.focus({ preventScroll: true }));
+    // Show saved choices when going back to review them.
+    if (next !== step) setShowSavedAnswer(next < step);
+    const destination = Math.max(0, Math.min(TOTAL - 1, next));
+    if (destination === step) headingRef.current?.focus();
+    else {
+      focusQuestion.current = true;
+      setStep(destination);
+    }
   };
 
   const finish = () => {
@@ -102,27 +107,25 @@ export function ScentDnaQuiz() {
               <Progress step={step} answeredCount={answeredCount} isAnswered={(index) => Boolean(answers[SCENTDNA_QUESTIONS[index].id])} onGoTo={goTo} />
             </div>
             <div key={question.id} className="fade-in">
-              <h2 ref={headingRef} tabIndex={-1} className="display-md mt-4 text-ink outline-none">{question.prompt}</h2>
+              <h2 ref={headingRef} tabIndex={-1} className="display-md mt-4 scroll-mt-24 text-ink outline-none">{question.prompt}</h2>
               <p className="mt-2 text-ink-muted">{question.hint}</p>
-              <fieldset className="mt-4" onPointerLeave={() => setPreview(null)}>
+              <fieldset className="mt-4" disabled={!hydrated} onPointerLeave={() => setPreview(null)}>
                 <legend className="sr-only">{question.prompt}</legend>
-                {question.answers.map((answer) => (
-                  <Answer
-                    key={answer.id}
-                    name={question.id}
-                    answer={answer}
-                    checked={selected === answer.id}
-                    dimmed={Boolean(selected) && selected !== answer.id && preview !== answer.id}
-                    onPreview={() => setPreview(answer.id)}
-                    onChoose={() => setAnswer(question.id, answer.id)}
-                    onPointerChoose={() => {
-                      // Pointer clicks move on automatically; keyboard users stay put and press Continue.
-                      if (isLast) return;
-                      window.clearTimeout(advanceTimer.current);
-                      advanceTimer.current = window.setTimeout(() => goTo(step + 1), ADVANCE_MS);
-                    }}
-                  />
-                ))}
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                  {question.answers.map((answer) => (
+                    <Answer
+                      key={answer.id}
+                      name={question.id}
+                      answer={answer}
+                      checked={selected === answer.id}
+                      onPreview={() => setPreview(answer.id)}
+                      onChoose={() => {
+                        setAnswer(question.id, answer.id);
+                        setShowSavedAnswer(true);
+                      }}
+                    />
+                  ))}
+                </div>
               </fieldset>
             </div>
             <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -164,36 +167,41 @@ function Progress({ step, answeredCount, isAnswered, onGoTo }: { step: number; a
 
 interface AnswerProps {
   name: string;
-  answer: { id: string; label: string; caption: string; vector: RawVector };
+  answer: ScentAnswer;
   checked: boolean;
-  dimmed: boolean;
   onPreview: () => void;
   onChoose: () => void;
-  onPointerChoose: () => void;
 }
 
-function Answer({ name, answer, checked, dimmed, onPreview, onChoose, onPointerChoose }: AnswerProps) {
-  const [first, second] = strongestFamilies(answer.vector);
+function Answer({ name, answer, checked, onPreview, onChoose }: AnswerProps) {
   return (
     <label
       onPointerEnter={onPreview}
-      onClick={(event) => event.detail > 0 && onPointerChoose()}
       className={cn(
-        "group flex cursor-pointer items-center gap-4 rounded-full py-2 pr-6 transition-[opacity,translate] duration-300 ease-[var(--ease-out-expo)] hover:translate-x-2",
-        "has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-rose/35",
-        dimmed && "opacity-80",
-        checked && "translate-x-2",
+        "block min-w-0 cursor-pointer overflow-hidden rounded-xl border transition-colors",
+        "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-rose",
+        checked ? "border-rose bg-petal/30 ring-1 ring-rose" : "border-line-strong bg-shell hover:border-rose",
       )}
     >
       <input type="radio" name={name} value={answer.id} checked={checked} onFocus={onPreview} onChange={onChoose} className="sr-only" />
-      {/* The bead shows the two families this answer adds to the strand. */}
-      <span
-        className={cn("size-9 shrink-0 rounded-full transition-[scale,box-shadow] duration-300 group-hover:scale-110", checked ? "scale-110 shadow-[0_0_0_3px_var(--color-shell),0_0_0_5px_var(--color-rose)]" : "shadow-soft")}
-        style={{ background: `radial-gradient(circle at 32% 28%, #fff 0, ${DIMENSION_COLORS[first]} 38%, ${DIMENSION_COLORS[second]} 100%)` }}
-        aria-hidden
-      />
-      <span>
-        <span className="block font-display text-[1.625rem] leading-none text-ink">{answer.label}</span>
+      <span className="relative block bg-petal/40">
+        <Image
+          src={`/scentdna/choices/${answer.id}.webp`}
+          alt=""
+          width={224}
+          height={224}
+          unoptimized
+          loading="eager"
+          className="aspect-[3/2] w-full object-cover sm:aspect-[2/1]"
+        />
+        {checked && (
+          <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-rose-deep text-white shadow-soft" aria-hidden>
+            <Check className="size-4" />
+          </span>
+        )}
+      </span>
+      <span className="block px-2.5 py-2 sm:px-3">
+        <span className="block font-display text-[1.375rem] leading-none text-ink sm:text-[1.625rem]">{answer.label}</span>
         <span className="mt-1 block text-sm leading-snug text-ink-muted">{answer.caption}</span>
       </span>
     </label>

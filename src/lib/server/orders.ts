@@ -14,6 +14,10 @@ import { applyBps } from "@/lib/domain/money";
 import { storefrontVariant } from "@/lib/domain/storefront";
 import { blendProfile, profileFromRecord } from "@/lib/domain/fragrance";
 import type { CurrentUser } from "./auth";
+import { DEMO_ACCOUNTS } from "@/lib/demo/accounts";
+import { localDemoEnabled } from "@/lib/demo/config";
+import { DEMO_ORDER_EVENT } from "@/lib/demo/order-notice";
+import { getDemoStatus } from "@/lib/server/demo";
 
 export class OrderError extends UserFacingError {}
 
@@ -71,6 +75,9 @@ export async function placeOrder(data: CheckoutData, user: CurrentUser | null): 
 
   const now = new Date();
   const formulation = customFormulation(settings);
+  const demoOrder = localDemoEnabled()
+    && user?.email === DEMO_ACCOUNTS.customer.email
+    && (await getDemoStatus()).active;
 
   // Unit costs are snapshotted for gross-profit reporting (computed before the transaction).
   const unitCosts = new Map<string, number>();
@@ -163,6 +170,9 @@ export async function placeOrder(data: CheckoutData, user: CurrentUser | null): 
     await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
     await tx.cart.update({ where: { id: cart.id }, data: { promoCode: null } });
     await tx.activityLog.create({ data: { type: "ORDER", message: `New order ${number} from ${data.customerName} (${(totals.totalCents / 100).toFixed(2)} USD)`, actorUserId: user?.id ?? null } });
+    if (demoOrder) {
+      await tx.activityLog.create({ data: { type: DEMO_ORDER_EVENT, message: order.id, actorUserId: user?.id } });
+    }
     if (user) {
       await tx.user.update({ where: { id: user.id }, data: { phone: data.phone } });
     }

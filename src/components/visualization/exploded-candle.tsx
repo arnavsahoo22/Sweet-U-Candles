@@ -7,6 +7,7 @@ import type { CandleVessel } from "./types";
 
 export interface ExplodedCandleProps {
   presetKey: string;
+  productName?: string;
   vessel?: CandleVessel;
   explode: number; // 0 assembled → 1 exploded
   selectedId?: CandleComponentId | null;
@@ -26,7 +27,7 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
  * 2D exploded candle used by the homepage craftsmanship sequence and the business Cost Breakdown.
  * Each part is a <g> keyed by a stable component id (the same ids the future GLB meshes map to).
  */
-export function ExplodedCandle({ presetKey, vessel = "classic", explode, selectedId, highlightedId, warningIds = [], dimmedIds = [], onSelect, showLabels = true, labelFor, className }: ExplodedCandleProps) {
+export function ExplodedCandle({ presetKey, productName, vessel = "classic", explode, selectedId, highlightedId, warningIds = [], dimmedIds = [], onSelect, showLabels = true, labelFor, className }: ExplodedCandleProps) {
   const p = getPreset(presetKey);
   const e = easeInOut(Math.min(1, Math.max(0, explode)));
   const wide = vessel === "grand";
@@ -175,6 +176,7 @@ export function ExplodedCandle({ presetKey, vessel = "classic", explode, selecte
         <rect x={x + 18} y={270} width={W - 36} height={74} rx="3" fill={p.label_} stroke={p.accent} strokeOpacity="0.4" />
         <text x={CX} y={304} textAnchor="middle" fontFamily="var(--font-display)" fontSize="14" fill={p.ink}>Sweet U</text>
         <text x={CX} y={320} textAnchor="middle" fontFamily="var(--font-sans)" fontSize="5.5" letterSpacing="2" fill={p.ink} opacity="0.7">CANDLES</text>
+        {productName && <text x={CX} y={334} textAnchor="middle" fontFamily="var(--font-display)" fontSize={Math.min(11, 125 / productName.length)} fill={p.ink}>{productName}</text>}
       </g>
 
       {/* Leader labels appear as the candle opens */}

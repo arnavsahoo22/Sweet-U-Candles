@@ -7,11 +7,13 @@ import { createHash, randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "./db";
 import { ROLE_ADMIN } from "@/lib/domain/constants";
+import { localDemoEnabled } from "@/lib/demo/config";
+import { DEMO_SESSION_COOKIE } from "@/lib/demo/cookies";
 
 // Session design: the browser holds a random 256-bit token in an httpOnly cookie; the database
 // stores only its SHA-256 hash, so a leaked database cannot be used to hijack sessions.
 
-export const SESSION_COOKIE = "suc_session";
+export const SESSION_COOKIE = localDemoEnabled() ? DEMO_SESSION_COOKIE : "suc_session";
 const SESSION_DAYS = 30;
 
 export function hashToken(raw: string): string {
@@ -75,10 +77,30 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   return { id: user.id, email: user.email, name: user.name, phone: user.phone, role: user.role.name, isAdmin: user.role.name === ROLE_ADMIN };
 });
 
+/** Only return a destination on this site. */
+export function getSafeNext(value: unknown): string | undefined {
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return;
+  const origin = "https://sweet-u.invalid";
+  if (!URL.canParse(value, origin)) return;
+  const url = new URL(value, origin);
+  if (url.origin !== origin || url.pathname.startsWith("//")) return;
+  return url.pathname + url.search + url.hash;
+}
+
 /** For pages: redirect to login when signed out. */
-export async function requireUser(nextPath = "/account"): Promise<CurrentUser> {
+export async function requireUser(
+  nextPath = "/account",
+  searchParams?: Record<string, string | string[] | undefined>,
+): Promise<CurrentUser> {
   const user = await getCurrentUser();
-  if (!user) redirect(`/login?next=${encodeURIComponent(nextPath)}`);
+  if (!user) {
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(searchParams ?? {})) {
+      for (const entry of typeof value === "string" ? [value] : value ?? []) query.append(key, entry);
+    }
+    const destination = query.size ? `${nextPath}?${query}` : nextPath;
+    redirect(`/login?next=${encodeURIComponent(destination)}`);
+  }
   return user;
 }
 

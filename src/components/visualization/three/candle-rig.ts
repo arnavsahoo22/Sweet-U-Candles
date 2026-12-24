@@ -48,6 +48,7 @@ export interface CandleRig {
   setWaxTint: (color: THREE.ColorRepresentation) => void;
   /** Swaps the label artwork; null restores the artwork in the model. */
   setLabel: (artwork: THREE.Texture | null) => void;
+  labelTexture: THREE.Texture | null;
   dispose: () => void;
 }
 
@@ -87,6 +88,7 @@ export function createCandleRig(source: THREE.Object3D): CandleRig {
   return {
     root,
     wickTips,
+    labelTexture: originalLabel,
     setPose({ explode = 0, lidOff = 0 }) {
       for (const { id, node, home } of parts) {
         node.position.copy(EXPLODE_TRAVEL[id]).multiplyScalar(explode / scale).add(home);

@@ -7,6 +7,8 @@ import { getForecasts } from "@/lib/server/admin/forecasting";
 import { availableToSell } from "@/lib/domain/inventory";
 import { CostBreakdownClient } from "@/components/admin/products/cost-breakdown";
 import { EmptyState } from "@/components/ui/empty-state";
+import { localDemoEnabled } from "@/lib/demo/config";
+import { getDemoStatus } from "@/lib/server/demo";
 
 export const metadata: Metadata = { title: "Cost breakdown" };
 
@@ -32,6 +34,8 @@ export default async function CostsPage({ params, searchParams }: { params: Prom
     <CostBreakdownClient
       key={variant.id}
       presetKey={product.imagePreset}
+      productName={product.name}
+      presentation={localDemoEnabled() && (await getDemoStatus()).active}
       variants={product.variants.map((v) => ({ id: v.id, label: v.label, sizeOz: v.sizeOz }))}
       variant={{ id: variant.id, label: variant.label, available: availableToSell(variant) }}
       inputs={loaded.inputs}

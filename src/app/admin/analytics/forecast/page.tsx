@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { localDemoEnabled } from "@/lib/demo/config";
+import { DEMO_CANDLE_SLUG } from "@/lib/demo/featured";
 import Link from "next/link";
 import { getForecasts, needsAttention } from "@/lib/server/admin/forecasting";
 import { startOfWeekUTC, WMA_WEIGHTS } from "@/lib/domain/forecast";
@@ -26,7 +28,9 @@ export default async function ForecastPage({ searchParams }: { searchParams: Pro
   const now = new Date();
   const data = await getForecasts(now);
   const rows = [...data.products].sort((a, b) => b.plan.expectedUnits - a.plan.expectedUnits);
-  const selected = rows.find((r) => r.productId === productParam) ?? rows[0];
+  const selected = rows.find((r) => r.productId === productParam)
+    ?? (localDemoEnabled() ? rows.find((r) => r.slug === DEMO_CANDLE_SLUG) : undefined)
+    ?? rows[0];
 
   let chart: ForecastPoint[] = [];
   let todayLabel = "";

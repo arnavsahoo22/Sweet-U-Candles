@@ -3,7 +3,8 @@
 import { Suspense, useRef, useState, type RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { MathUtils, type Group } from "three";
-import { finaleAt, gatherAt, liveAt, shelfPositionAt } from "@/lib/motion/home-journey";
+import { finaleAt, gatherAt, JOURNEY, liveAt, shelfPositionAt } from "@/lib/motion/home-journey";
+import { smoothstep } from "@/lib/motion/ease";
 import type { CameraPose } from "../stage/stage-camera";
 import { CandleModel } from "../three/candle-model";
 import { CANDLE_HEIGHT, type CandleRig } from "../three/candle-rig";
@@ -36,7 +37,7 @@ function finaleSpot(index: number, count: number, width: number) {
 }
 
 /** Home: the rendered candle floats, comes apart and closes, then live candles take over the shelf. */
-export function HomeScene({ progress, waxTints, pose }: HomeSceneProps & { pose: CameraPose }) {
+export function HomeScene({ progress, candles, liveLead, pose }: HomeSceneProps & { pose: CameraPose }) {
   // One shared, eased copy of the scroll position, so wheel steps read as one continuous move.
   const eased = useRef(progress.get());
   const damp = useDamp();
@@ -47,17 +48,17 @@ export function HomeScene({ progress, waxTints, pose }: HomeSceneProps & { pose:
   });
   return (
     <>
-      <StoryFrames progress={eased} />
+      {!liveLead && <StoryFrames progress={eased} />}
       <Suspense fallback={null}>
-        {waxTints.map((tint, index) => (
-          <ShelfCandle key={index} index={index} count={waxTints.length} waxTint={tint} progress={eased} />
+        {candles.map((candle, index) => (
+          <ShelfCandle key={candle.id} index={index} count={candles.length} waxTint={candle.waxTint} productName={candle.productName} progress={eased} liveLead={liveLead && index === 0} />
         ))}
       </Suspense>
     </>
   );
 }
 
-function ShelfCandle({ index, count, waxTint, progress }: { index: number; count: number; waxTint: string; progress: RefObject<number> }) {
+function ShelfCandle({ index, count, waxTint, productName, progress, liveLead }: { index: number; count: number; waxTint: string; productName: string; progress: RefObject<number>; liveLead: boolean }) {
   const group = useRef<Group>(null);
   const rig = useRef<CandleRig>(null);
   const [lit, setLit] = useState(false);
@@ -69,11 +70,24 @@ function ShelfCandle({ index, count, waxTint, progress }: { index: number; count
     if (!group.current || !rig.current) return;
     const at = progress.current;
     const gather = gatherAt(at);
-    group.current.visible = isLead ? liveAt(at) > 0 : gather > 0.001;
+    group.current.visible = isLead ? liveLead || liveAt(at) > 0 : gather > 0.001;
     if (!group.current.visible) return;
 
     const { portrait, closed } = storyLayout(size);
     const width = (VIEW_HEIGHT * size.width) / size.height;
+    if (liveLead && at < JOURNEY.closeEnd) {
+      const assembly = smoothstep(JOURNEY.closeStart, JOURNEY.closeEnd, at);
+      const separation = smoothstep(JOURNEY.explodeStart, JOURNEY.explodeEnd, at) * (1 - assembly);
+      const settle = smoothstep(0, JOURNEY.explodeEnd, at);
+      const heroX = portrait ? 0 : width * 0.21;
+      const heroY = portrait ? -0.75 : -0.18;
+      const heroScale = Math.min(portrait ? width / 3.6 : 0.95, 0.95);
+      group.current.position.set(MathUtils.lerp(heroX, closed.x, settle), MathUtils.lerp(heroY, closed.y, assembly), 0);
+      group.current.rotation.set(MathUtils.lerp(0.12, TAKE_ANGLE.x, settle), MathUtils.lerp(0.09, TAKE_ANGLE.y, assembly), 0);
+      group.current.scale.setScalar(MathUtils.lerp(heroScale * (1 - separation * 0.23), (closed.height * TAKE_FIT) / CANDLE_HEIGHT, assembly));
+      rig.current.setPose({ explode: separation, lidOff: 0.38 * (1 - settle) });
+      return;
+    }
     const finale = finaleAt(at);
     const offset = index - shelfPositionAt(at, count);
     const front = Math.max(0, 1 - Math.abs(offset) * 1.6) * gather;
@@ -102,7 +116,7 @@ function ShelfCandle({ index, count, waxTint, progress }: { index: number; count
 
   return (
     <group ref={group} visible={false}>
-      <CandleModel rigRef={rig} waxTint={waxTint} lit={lit} />
+      <CandleModel rigRef={rig} waxTint={waxTint} productName={productName} lit={lit} />
     </group>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CONTACT, POUR_SECONDS, pourPoseAt, pourSpeed } from "@/components/visualization/scenes/lab/pour-timeline";
+import { CONTACT, POUR_SECONDS, pourPoseAt } from "@/components/visualization/scenes/lab/pour-timeline";
 import { PLAIN_WAX, blendColor } from "@/lib/domain/blend-color";
 
 describe("pouring a bottle", () => {
@@ -24,9 +24,10 @@ describe("pouring a bottle", () => {
     expect(pourPoseAt(CONTACT - 0.1).head).toBeLessThan(1);
   });
 
-  it("speeds up when more bottles are waiting", () => {
-    expect(pourSpeed(0)).toBe(1);
-    expect(pourSpeed(2)).toBeGreaterThan(pourSpeed(1));
+  it("finishes the stream before the bottle reaches the shelf", () => {
+    const returning = pourPoseAt(POUR_SECONDS - 0.4);
+    expect(returning.travel).toBeGreaterThan(0);
+    expect(returning.tail).toBe(1);
   });
 });
 

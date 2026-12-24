@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { AlertTriangle, ArrowRight, Minus, Pencil, Plus, ShoppingBag, Tag, Trash2, X } from "lucide-react";
 import { CandleStill } from "@/components/visualization";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -16,10 +16,20 @@ import { toast } from "@/components/ui/toast";
 import { formatCents } from "@/lib/domain/money";
 import { cn } from "@/lib/cn";
 
-export function CartClient({ cart, pickupEnabled, deliveryEnabled }: { cart: CartView; pickupEnabled: boolean; deliveryEnabled: boolean }) {
+export function CartClient({ cart, pickupEnabled, deliveryEnabled, demo = false }: { cart: CartView; pickupEnabled: boolean; deliveryEnabled: boolean; demo?: boolean }) {
   const [pending, startTransition] = useTransition();
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(demo ? "SWEET15" : "");
   const [promoError, setPromoError] = useState<string | null>(null);
+  const autoApplied = useRef(false);
+
+  useEffect(() => {
+    if (!demo || !cart.lines.length || cart.promoCode || autoApplied.current) return;
+    autoApplied.current = true;
+    startTransition(async () => {
+      const result = await applyPromoAction("SWEET15");
+      if (!result.ok) setPromoError(result.error);
+    });
+  }, [demo, cart.lines.length, cart.promoCode]);
 
   if (cart.lines.length === 0) {
     return (

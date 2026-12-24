@@ -25,6 +25,8 @@ export interface FeaturedCandle extends ProductCardData {
 interface HomeProps {
   featured: FeaturedCandle[];
   maxIngredients: number;
+  signedIn: boolean;
+  liveLead: boolean;
 }
 
 /**
@@ -34,33 +36,39 @@ interface HomeProps {
 export function HomeJourney(props: HomeProps) {
   const reduced = usePrefersReducedMotion();
   const unavailable = useStageStore((state) => state.unavailable);
+  const journey = { featured: props.featured, signedIn: props.signedIn };
   return (
     <>
-      {reduced || unavailable ? <FlatHome featured={props.featured} /> : <ScrollJourney featured={props.featured} />}
+      {reduced || unavailable ? <FlatHome {...journey} /> : <ScrollJourney {...journey} liveLead={props.liveLead} />}
       <LabInvitation maxIngredients={props.maxIngredients} />
     </>
   );
 }
 
-function ScrollJourney({ featured }: { featured: FeaturedCandle[] }) {
+function ScrollJourney({ featured, signedIn, liveLead }: Pick<HomeProps, "featured" | "signedIn" | "liveLead">) {
   const ref = useRef<HTMLDivElement>(null);
   const started = useStageStore((state) => state.arrivedKind === "home");
   const { scrollYProgress: progress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   useStageLeavesWith(ref);
-  useStageScene(useMemo(() => ({ kind: "home", progress, waxTints: featured.map((candle) => getPreset(candle.imagePreset).wax) }), [progress, featured]));
+  useStageScene(useMemo(() => ({
+    kind: "home",
+    progress,
+    liveLead,
+    candles: featured.map((candle) => ({ id: candle.id, productName: candle.name, waxTint: getPreset(candle.imagePreset).wax })),
+  }), [progress, featured, liveLead]));
 
   return (
     <div ref={ref} className="relative -mt-[4.5rem] h-[765vh]">
       <div className="sticky top-0 h-dvh overflow-hidden">
         {/* The loop's first frame, exactly where the stage will draw it, so the candle is there from the start. */}
-        {!started && (
+        {!started && !liveLead && (
           <div className="pointer-events-none absolute left-[52%] top-[71%] h-[60dvh] -translate-x-1/2 -translate-y-1/2 landscape:left-[71%] landscape:top-[calc(50%+2.25rem)] landscape:h-[min(90dvh,98dvh-4.5rem)]" aria-hidden>
             <Image src={frameUrl(HERO_SEQUENCE, 0)} alt="" width={HERO_SEQUENCE.width} height={HERO_SEQUENCE.height} priority unoptimized className="h-full w-auto max-w-none" />
           </div>
         )}
         <div className="relative mx-auto h-full max-w-[1400px] px-5 md:px-10">
           <Beat progress={progress} from={-1} to={JOURNEY.heroEnd} rise={18} className="top-[12dvh] lg:top-[calc(50%+2.25rem)] lg:max-w-[46vw] lg:-translate-y-1/2">
-            <HeroCopy />
+            <HeroCopy signedIn={signedIn} />
           </Beat>
           <Beat progress={progress} from={JOURNEY.heroEnd} to={JOURNEY.explodeEnd - 0.01} className="bottom-[12dvh] lg:bottom-auto lg:top-[36%]">
             <h2 className="display-lg max-w-[11ch] text-ink">Six parts make one quiet evening.</h2>
@@ -91,13 +99,13 @@ function Beat({ progress, from, to, rise = 6, className, children }: { progress:
   const y = useTransform(progress, (at) => `${(1 - entered(at) - left(at)) * rise}vh`);
   const visibility = useTransform(opacity, (value) => (value > 0.01 ? "visible" : "hidden"));
   return (
-    <div className={cn("absolute inset-x-5 md:inset-x-10", className)}>
+    <div className={cn("pointer-events-none absolute inset-x-5 md:inset-x-10 [&_a]:pointer-events-auto", className)}>
       <motion.div style={{ opacity, y, visibility }}>{children}</motion.div>
     </div>
   );
 }
 
-export function HeroCopy() {
+export function HeroCopy({ signedIn }: { signedIn: boolean }) {
   return (
     <>
       <h1 className="display-xl text-ink">
@@ -107,12 +115,21 @@ export function HeroCopy() {
       </h1>
       <p className="lede mt-5 max-w-[30rem] lg:mt-8">Small-batch candles for slow evenings. Choose one from the scent cabinet, or blend your own.</p>
       <div className="mt-6 flex flex-wrap gap-3 lg:mt-9">
-        <ButtonLink href="/shop" size="lg">
-          Shop candles <ArrowRight className="size-4" aria-hidden />
-        </ButtonLink>
-        <ButtonLink href="/scentdna" size="lg" variant="secondary">
-          Find your scent
-        </ButtonLink>
+        {signedIn ? (
+          <>
+            <ButtonLink href="/shop" size="lg">
+              Shop candles <ArrowRight className="size-4" aria-hidden />
+            </ButtonLink>
+            <ButtonLink href="/scentdna" size="lg" variant="secondary">Find your scent</ButtonLink>
+          </>
+        ) : (
+          <>
+            <ButtonLink href="/login" size="lg">
+              Sign in <ArrowRight className="size-4" aria-hidden />
+            </ButtonLink>
+            <ButtonLink href="/register" size="lg" variant="secondary">Create an account</ButtonLink>
+          </>
+        )}
       </div>
     </>
   );
@@ -141,6 +158,9 @@ function Shelf({ progress, featured }: { progress: MotionValue<number>; featured
   const [active, setActive] = useState(0);
   useMotionValueEvent(progress, "change", (value) => setActive(Math.round(shelfPositionAt(value, featured.length))));
   const candle = featured[active];
+  if (!candle) {
+    return <ButtonLink href="/shop" size="lg">Open the scent cabinet</ButtonLink>;
+  }
   return (
     <>
       <div key={candle.id} className="fade-in">

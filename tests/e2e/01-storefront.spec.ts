@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addProductToCart, cartCount, checkout, uniqueEmail } from "./helpers";
+import { addProductToCart, cartCount, checkout, signIn, uniqueEmail } from "./helpers";
 
 test("1. a new customer can register, sign out and sign back in", async ({ page }) => {
   const email = uniqueEmail("register");
@@ -26,7 +26,7 @@ test("1. a new customer can register, sign out and sign back in", async ({ page 
 });
 
 test("2. shoppers can search, filter and sort the catalog", async ({ page }) => {
-  await page.goto("/shop");
+  await signIn(page, "customer", "/shop");
   const count = page.getByTestId("result-count");
   await expect(count).toBeVisible();
   const total = Number((await count.textContent())?.match(/\d+/)?.[0]);
@@ -44,11 +44,12 @@ test("2. shoppers can search, filter and sort the catalog", async ({ page }) => 
   expect(woody).toBeLessThan(total);
 });
 
-test("3. a guest can buy a candle with the simulated payment", async ({ page }) => {
+test("3. a signed-in customer can buy a candle with the simulated payment", async ({ page }) => {
+  await signIn(page, "customer");
   await addProductToCart(page, "vanilla-hearth");
   await page.goto("/cart");
   await expect(page.getByTestId("cart-line").filter({ hasText: "Vanilla Hearth" })).toBeVisible();
-  const { number } = await checkout(page, { name: "Guest Shopper", email: uniqueEmail("guest") });
+  const { number } = await checkout(page);
   await expect(page.getByRole("heading", { name: /thank you|order placed|confirmed/i }).first()).toBeVisible();
   await expect(page.getByTestId("order-total").first()).toContainText("$");
   expect(await cartCount(page)).toBe(0);
@@ -64,17 +65,17 @@ test.describe("ScentDNA to custom candle", () => {
   let page: Page;
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
+    await signIn(page, "customer", "/scentdna");
   });
   test.afterAll(async () => page.close());
 
   test("4. ScentDNA questionnaire produces a profile and matches", async () => {
     await page.goto("/scentdna");
     for (let i = 0; i < 7; i++) {
-      const radios = page.locator('fieldset input[type="radio"]');
-      await expect(radios.first()).toBeAttached();
-      // Keyboard selection (no auto-advance), then the explicit button: the accessible path.
-      await radios.nth(i % 4).focus();
-      await page.keyboard.press("Space");
+      await expect(page.getByText(`Question ${i + 1} of 7`, { exact: true })).toBeVisible();
+      const radio = page.getByRole("radio").nth(i % 4);
+      await expect(radio).toBeEnabled();
+      await radio.press("Space");
       const next = page.getByRole("button", { name: i === 6 ? "Reveal my ScentDNA" : "Continue" }).filter({ visible: true });
       await expect(next).toBeEnabled();
       await next.click();
@@ -87,6 +88,7 @@ test.describe("ScentDNA to custom candle", () => {
   });
 
   test("4b. leaving a name and email with the result is confirmed", async () => {
+    await page.getByText("Share my quiz result with Sweet U").click();
     await page.getByLabel("Name", { exact: true }).fill("Quinn Tester");
     await page.getByLabel("Email", { exact: true }).fill(uniqueEmail("dna"));
     await expect(page.getByRole("checkbox", { name: /Email me about new candles/ })).not.toBeChecked();

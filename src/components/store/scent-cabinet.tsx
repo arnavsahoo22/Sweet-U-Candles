@@ -43,7 +43,7 @@ export function ScentCabinet({ products, profile }: { products: StorefrontProduc
     [products, profile],
   );
   const floors = useMemo(
-    () => FAMILIES.map((family, index) => ({ family, candles: shelves[index].map((product) => ({ id: product.id, waxTint: getPreset(product.imagePreset).wax })) })),
+    () => FAMILIES.map((family, index) => ({ family, candles: shelves[index].map((product) => ({ id: product.id, productName: product.name, waxTint: getPreset(product.imagePreset).wax })) })),
     [shelves],
   );
 

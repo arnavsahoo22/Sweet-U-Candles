@@ -3,6 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { demoUploadDirectory, localDemoEnabled } from "@/lib/demo/config";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/server/db";
@@ -167,7 +168,7 @@ export async function uploadProductImageAction(formData: FormData): Promise<Acti
     const product = await prisma.product.findUnique({ where: { id: productId } });
     if (!product) return fail("Product not found.");
     const name = `${randomBytes(12).toString("hex")}.${kind.ext}`;
-    const dir = path.join(process.cwd(), "data", "uploads");
+    const dir = localDemoEnabled() ? demoUploadDirectory : path.join(process.cwd(), "data", "uploads");
     await mkdir(dir, { recursive: true });
     await writeFile(path.join(dir, name), bytes);
     const imagePath = `/api/uploads/${name}`;

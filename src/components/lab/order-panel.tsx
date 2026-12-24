@@ -35,12 +35,12 @@ const STEP_BUTTON = "grid size-10 place-items-center rounded-full text-ink-muted
 /** Naming, pricing and buying the finished blend. */
 export function OrderPanel({ name, onName, price, quantity, onQuantity, maxQuantity, budget, problems, editing, pending, onSubmit }: Props) {
   return (
-    <div className="fade-in mt-2 shrink-0">
+    <div className="mt-3 shrink-0 border-t border-line pt-3">
       <Field label="Blend name" hint={name.length > MAX_NAME - 10 ? `${name.length} of ${MAX_NAME} characters` : undefined}>
         {(field) => <Input {...field} value={name} maxLength={MAX_NAME} onChange={(event) => onName(event.target.value)} placeholder="e.g. Sunday Morning" />}
       </Field>
 
-      <div className="mt-2 flex items-center justify-between gap-4">
+      <div className="mt-3 flex items-center justify-between gap-4">
         <div>
           <p className="tabular font-display text-4xl leading-none text-ink" data-testid="lab-price">{formatCents(price.totalCents)}</p>
           <p className="mt-1.5 text-xs text-ink-muted">

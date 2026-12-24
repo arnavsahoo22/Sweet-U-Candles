@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { RotateCcw, Sparkles, Wand2 } from "lucide-react";
 import { saveCustomBlendAction } from "@/lib/actions/cart";
@@ -19,7 +20,6 @@ import { toast } from "@/components/ui/toast";
 import { StagePoster, useStageLeavesWith, useStageScene, useStageStore, type StageScene } from "@/components/visualization";
 import { BlendRow } from "./blend-row";
 import { BottleShelf } from "./bottle-shelf";
-import { LabFilm } from "./lab-film";
 import { MAX_QUANTITY, OrderPanel, type BudgetEffect } from "./order-panel";
 import { useBlend } from "./use-blend";
 
@@ -132,18 +132,18 @@ export function LabClient({ ingredients, savedProfile, maxIngredients, basePrice
   const waxColor = blendColor(components.map(({ item, ingredient }) => ({ color: ingredient.color, pct: item.pct })));
   const hasBlend = !isEmpty;
   useStageLeavesWith(sectionRef, { sceneMovesItself: !wide });
-  useStageScene(useMemo((): StageScene => ({ kind: "lab", waxColor, pours: blend.pours, hasBlend, activeKey, labels }), [waxColor, blend.pours, hasBlend, activeKey, labels]));
+  useStageScene(useMemo((): StageScene => ({ kind: "lab", waxColor, pours: blend.pours, activeKey, labels }), [waxColor, blend.pours, activeKey, labels]));
 
   return (
     <section ref={sectionRef} aria-label="Scent Lab station" className="relative -mt-[4.5rem] overflow-x-clip shelf:grid shelf:min-h-dvh">
       {/* What sits on the scene itself. On wide windows it stays put while a long order column scrolls. */}
       <div className="flex h-[68dvh] flex-col pt-[4.5rem] md:h-[88dvh] shelf:sticky shelf:top-0 shelf:col-start-1 shelf:row-start-1 shelf:h-dvh">
         <StagePoster className="absolute inset-x-0 top-[4.5rem] shelf:bottom-0 shelf:right-[26%]">
-          <LabFilm className="h-auto w-full shelf:h-full shelf:object-cover" />
+          <Image src="/renders/lab/pour-poster.webp" alt="" width={1280} height={960} unoptimized className="film-edges h-auto w-full shelf:h-full shelf:object-cover" />
         </StagePoster>
-        <div className="relative mx-auto w-full max-w-[1400px] px-5 pt-2 md:px-10 shelf:pt-4">
+        <div className="relative mx-auto w-full max-w-[1400px] px-5 pt-5 md:px-10 shelf:pt-7">
           <h1 className="display-lg text-ink">{edit ? "Edit your blend" : "Scent Lab"}</h1>
-          <p className="mt-2 max-w-[22rem] text-ink-muted shelf:max-w-[17rem]">Pick a bottle and it pours. Up to {maxIngredients} oils make one candle.</p>
+          <p className="mt-2 max-w-[22rem] text-ink-muted shelf:max-w-[17rem]">Choose up to {maxIngredients} fragrance oils, then adjust the proportions to make the blend yours.</p>
         </div>
         {pinned && arrivedKind !== "lab" && (
           <p className="fade-in absolute inset-x-0 top-[58%] text-center text-ink-muted" style={{ animationDelay: "2s", animationFillMode: "both" }}>
@@ -164,7 +164,7 @@ export function LabClient({ ingredients, savedProfile, maxIngredients, basePrice
       </div>
 
       <div className="pointer-events-none relative mx-auto w-full max-w-[1400px] px-5 pb-16 shelf:col-start-1 shelf:row-start-1 md:px-10 shelf:h-dvh shelf:min-h-[34rem] shelf:max-w-none shelf:px-4 shelf:pb-4 shelf:pt-[4.75rem]">
-        <div className="pointer-events-auto shelf:ml-auto shelf:flex shelf:max-h-full shelf:w-[19rem] shelf:flex-col shelf:rounded-2xl shelf:bg-surface shelf:p-4">
+        <div className="pointer-events-auto rounded-2xl border border-line bg-surface p-4 sm:p-5 shelf:ml-auto shelf:flex shelf:max-h-full shelf:w-[19rem] shelf:flex-col">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="display-md whitespace-nowrap text-ink shelf:text-[2rem]">
               Your blend <span className="tabular align-middle font-sans text-sm font-medium tracking-normal text-ink-muted">{items.length} of {maxIngredients}</span>
@@ -175,11 +175,11 @@ export function LabClient({ ingredients, savedProfile, maxIngredients, basePrice
               </Button>
             )}
           </div>
-          <p className="mt-1 min-h-5 text-sm text-rose-deep" role="status" aria-live="polite">{blend.notice}</p>
+          <p className="mt-2 min-h-5 text-sm text-ink-muted" role="status" aria-live="polite">{blend.notice}</p>
 
           {/* The oils scroll if a window is very short; naming and buying always stay in view below them. */}
           <div className="min-h-0 shelf:-mx-2 shelf:overflow-y-auto shelf:px-2" data-lenis-prevent>
-            <ul>
+            <ul className="divide-y divide-line">
               {components.map((component) => (
                 <BlendRow
                   key={component.ingredient.id}
@@ -194,7 +194,7 @@ export function LabClient({ ingredients, savedProfile, maxIngredients, basePrice
             {description && <p className="mt-2 text-sm leading-relaxed text-ink-muted" data-testid="lab-description">{description}</p>}
 
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-              {match !== null && <p className="tabular text-sm font-semibold text-ink" data-testid="lab-match">{Math.round(match)}% ScentDNA match</p>}
+              {match !== null && <p className="tabular rounded-full bg-blush-soft px-2.5 py-1 text-sm font-semibold text-rose-deep" data-testid="lab-match">{Math.round(match)}% ScentDNA match</p>}
               {dnaProfile ? (
                 <Button size="sm" variant={isEmpty ? "secondary" : "ghost"} onClick={() => generate(dnaProfile)}>
                   <Wand2 className="size-4" aria-hidden /> {isEmpty ? "Pour my ScentDNA recipe" : "Use my recipe"}

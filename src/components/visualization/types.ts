@@ -20,14 +20,14 @@ export type StageScene = ({ kind: "home" } & HomeSceneProps) | ({ kind: "cabinet
 export interface HomeSceneProps {
   /** 0 → 1 through the whole page. */
   progress: MotionValue<number>;
-  /** Wax colour of each featured candle; the first is the candle that comes apart. */
-  waxTints: string[];
+  candles: { id: string; productName: string; waxTint: string }[];
+  liveLead: boolean;
 }
 
 /** 2. Shop: the scent cabinet, a tower with one round table per fragrance family. */
 export interface CabinetFloor {
   family: Family;
-  candles: { id: string; waxTint: string }[];
+  candles: { id: string; productName: string; waxTint: string }[];
 }
 
 export interface CabinetSceneProps {
@@ -40,6 +40,7 @@ export interface CabinetSceneProps {
 
 /** 3. Product page: one candle to turn, zoom and light. */
 export interface ProductSceneProps {
+  productName: string;
   waxTint: string;
   view: ProductViewerState;
 }
@@ -58,8 +59,6 @@ export interface LabSceneProps {
   waxColor: string;
   /** Ingredient keys in the order they were added; each new entry is poured once. */
   pours: string[];
-  /** Something has been poured, so the vessel is brewing. */
-  hasBlend: boolean;
   /** The bottle being pointed at or focused, if any. */
   activeKey: string | null;
   /** The page's button for each ingredient key. The renderer keeps each one over its bottle. */
@@ -78,6 +77,7 @@ export interface ExplodedComponentInfo {
 }
 
 export interface ExplodedCostViewerProps {
+  productName: string;
   components: ExplodedComponentInfo[];
   selectedId: CandleComponentId | null;
   onSelect: (id: CandleComponentId) => void;

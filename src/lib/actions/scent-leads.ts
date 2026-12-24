@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { scentPersonality } from "@/lib/domain/scent-leads";
 import { aggregateAnswers, sanitizeAnswers } from "@/lib/domain/scentdna";
 import { scentLeadSchema } from "@/lib/domain/validation";
-import { assertAdmin } from "@/lib/server/auth";
+import { assertAdmin, assertUser } from "@/lib/server/auth";
 import { prisma } from "@/lib/server/db";
 import { fail, invalid, ok, safeError, type ActionResult } from "./result";
 
@@ -19,6 +19,7 @@ export async function saveScentLeadAction(input: unknown, answersInput: unknown)
   const consent = marketingConsent ? { marketingConsent, consentUpdatedAt: new Date() } : {};
   const personality = scentPersonality(profile).name;
   try {
+    await assertUser();
     await prisma.scentLead.upsert({
       where: { email },
       create: { name, email, personality, ...consent, profile: { create: profile } },

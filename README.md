@@ -3,6 +3,8 @@
 A storefront and business management platform for Sweet U Candles, a small-batch, hand-poured
 candle business. Built for FBLA Introduction to Programming, 2026–2027.
 
+The homepage is public. Sign in or create an account to open the storefront features. If you open a feature link first, signing in takes you back to that feature.
+
 Two interfaces share one database:
 
 - **Storefront** (`/`): shop with search, filters and budget mode; product details; the
@@ -43,13 +45,57 @@ npm start         # http://localhost:3000
 These are sample accounts created by the seed script. New customer accounts can be
 registered from the storefront.
 
-### Reset the demonstration data
+### Presentation Demo Mode
+
+Start the loopback-only presentation instance with `npm run dev:demo`, then open
+[localhost:3300](http://localhost:3300). To use port 3000, stop the regular server and run
+`SUC_DEMO_PORT=3000 npm run dev:demo`. The launcher enables the local demo flag and
+uses its own SQLite database and uploads in `.presentation/`. The normal server and
+database are separate. Restarting the presentation instance keeps your demo changes.
+
+Type **D E M O** on the page, outside a text field, to sign in as the seeded demo customer.
+Typing it again signs out of Demo Mode. The sequence resets after three seconds of inactivity.
+
+| Shortcut | Destination |
+| --- | --- |
+| Alt + 1 | Customer homepage |
+| Alt + 2 | Shop |
+| Alt + 3 | ScentDNA |
+| Alt + 4 | Scent Lab |
+| Alt + 5 | Cart |
+| Alt + 6 | Business overview |
+| Alt + 7 | Business orders |
+| Alt + 8 | Products |
+| Alt + 9 | Analytics |
+| Alt + 0 | Customers |
+| Alt + D | Demo controls |
+
+On a Mac, use **Option** for Alt. Use **Alt + Shift + D** if the browser takes Alt + D
+for its address bar. The destination shortcuts switch to the matching demo
+account when needed. You can also switch accounts from Demo controls. Business pages
+use the regular owner session and role checks.
+
+Before presenting, open **Alt + D**, choose **Reset Demo Data**, then **Confirm reset**.
+This restores the isolated seed, signs in the demo customer, and clears the browser's
+in-progress ScentDNA. **Clear Demo Cart** empties just the demo customer's cart and
+its budget and promotion. The seeded promo code is **SWEET15** for 15% off. The
+classic Cedar Cabin starts with two available units for the stock validation example.
+
+For the two recordings, purchase **Old Library** as the demo customer and end on
+the persistent **Order Confirmed** card. For the business recording, use **Alt + 6**
+to switch to the owner and open Overview, then type **D E M O** on that page.
+The full-screen **Order Received** notification appears immediately. Click it
+to open the exact recorded order. Use the same browser viewport for both takes.
+Save the ScentDNA result to the customer account if you want the new quiz answers
+to be reflected in Smart CRM.
+
+### Reset the regular local development database
 
 ```bash
 npm run db:reset
 ```
 
-This rebuilds the database and reloads 31 candles (five on each floor, and one draft), 46 customers and about 30 weeks of
+This rebuilds the database named in your local environment and reloads 31 candles (five on each floor, and one draft), 46 customers and about 30 weeks of
 order history. It erases every change made since, including settings. It refuses to run
 when `NODE_ENV=production`.
 
@@ -58,13 +104,17 @@ when `NODE_ENV=production`.
 ```bash
 npm run typecheck   # TypeScript, strict mode
 npm run lint        # ESLint
-npm test            # 99 unit tests (Vitest)
+npm test            # 100 unit tests (Vitest)
 npm run build       # production build
-npm run test:e2e    # 20 browser flows (Playwright) against a separate test database
+npm run test:e2e    # 21 browser flows (Playwright) against a separate test database
+npm run test:demo   # full presentation flow against a throwaway demo instance and database
 ```
 
 The first Playwright run may need `npx playwright install chromium`. See
 [TESTING.md](TESTING.md) for what each suite covers.
+
+If disk space is tight during a build, run `SUC_LOW_DISK=1 npm run build` to keep
+Webpack's cache in memory.
 
 ## Documentation
 

@@ -1,13 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Lock, MapPin, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, FormError, Input, Textarea } from "@/components/ui/field";
 import { OrderSummaryRows } from "./order-summary";
 import { placeOrderAction } from "@/lib/actions/checkout";
+import { applyPromoAction } from "@/lib/actions/cart";
 import { computeOrderTotals } from "@/lib/domain/pricing";
 import { checkoutSchema, fieldErrors } from "@/lib/domain/validation";
 import { budgetStatus } from "@/lib/domain/budget";
@@ -26,17 +26,28 @@ interface Prefill {
   postalCode: string;
 }
 
-export function CheckoutClient({ cart, settings, prefill, signedIn }: { cart: CartView; settings: { pickupEnabled: boolean; deliveryEnabled: boolean; pickupInstructions: string; addressLine: string }; prefill: Prefill; signedIn: boolean }) {
+export function CheckoutClient({ cart, settings, prefill, demo = false }: { cart: CartView; settings: { pickupEnabled: boolean; deliveryEnabled: boolean; pickupInstructions: string; addressLine: string }; prefill: Prefill; demo?: boolean }) {
   const router = useRouter();
   // One key per checkout page load: resubmitting can never create a second order.
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const [form, setForm] = useState({ ...prefill, notes: "" });
   const [method, setMethod] = useState<FulfillmentMethod>(settings.pickupEnabled ? (cart.fulfillment === "DELIVERY" && settings.deliveryEnabled ? "DELIVERY" : "PICKUP") : "DELIVERY");
-  const [paymentConfirmed, setPaymentConfirmed] = useState(false);
+  const [paymentConfirmed, setPaymentConfirmed] = useState(demo);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [submitted, setSubmitted] = useState(false);
+  const appliedDemoPromo = useRef(false);
+
+  useEffect(() => {
+    if (!demo || cart.promoCode || appliedDemoPromo.current) return;
+    appliedDemoPromo.current = true;
+    startTransition(async () => {
+      const result = await applyPromoAction("SWEET15");
+      if (result.ok) router.refresh();
+      else setFormError(result.error);
+    });
+  }, [demo, cart.promoCode, router]);
 
   const totals = useMemo(
     () => computeOrderTotals({ lines: cart.lines.map((l) => ({ productId: l.productId, unitPriceCents: l.unitPriceCents, quantity: l.quantity })), promotion: cart.promotion, fulfillment: method, settings: cart.pricing, now: new Date() }),
@@ -73,11 +84,6 @@ export function CheckoutClient({ cart, settings, prefill, signedIn }: { cart: Ca
     <form onSubmit={submit} noValidate className="mt-10 grid gap-10 lg:grid-cols-[1fr_400px]">
       <div className="flex flex-col gap-10">
         <FormError message={formError} />
-        {!signedIn && (
-          <p className="text-sm text-ink-muted">
-            Have an account? <Link href="/login?next=/checkout" className="font-semibold text-rose-deep underline underline-offset-2">Sign in</Link> to track this order from your account.
-          </p>
-        )}
         <section aria-labelledby="contact-heading">
           <h2 id="contact-heading" className="font-display text-xl text-ink">Contact</h2>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
@@ -116,6 +122,14 @@ export function CheckoutClient({ cart, settings, prefill, signedIn }: { cart: Ca
           <div className="mt-5 rounded-lg border border-line bg-surface p-5">
             <p className="flex items-center gap-2 text-sm font-semibold"><Lock className="size-4 text-rose" aria-hidden /> Simulated payment</p>
             <p className="mt-2 text-sm leading-relaxed text-ink-muted">This demonstration store does not collect card details or charge anything. Placing the order records a simulated payment of <strong className="tabular text-ink">{formatCents(totals.totalCents)}</strong>.</p>
+            {demo && (
+              <div className="mt-4 grid gap-3 sm:grid-cols-2" aria-label="Simulated card">
+                <Field label="Cardholder" className="sm:col-span-2">{(p) => <Input {...p} value={prefill.customerName} readOnly />}</Field>
+                <Field label="Simulated card number" className="sm:col-span-2">{(p) => <Input {...p} value="•••• •••• •••• 4242" readOnly />}</Field>
+                <Field label="Expiration">{(p) => <Input {...p} value="12/30" readOnly />}</Field>
+                <Field label="Security code">{(p) => <Input {...p} value="•••" readOnly />}</Field>
+              </div>
+            )}
             <Checkbox className="mt-4" label="I understand this payment is simulated" checked={paymentConfirmed} onChange={(e) => setPaymentConfirmed(e.target.checked)} aria-invalid={Boolean(errors.paymentConfirmed)} />
             {errors.paymentConfirmed && <p role="alert" className="mt-2 text-xs font-medium text-danger">{errors.paymentConfirmed}</p>}
           </div>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DEMO_ORDER_EVENT } from "@/lib/demo/order-notice";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, FileDown, PackagePlus, Tag, Truck } from "lucide-react";
 import { prisma } from "@/lib/server/db";
@@ -30,7 +31,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
     prisma.order.findMany({ orderBy: { placedAt: "desc" }, take: 7, select: { id: true, number: true, customerName: true, status: true, totalCents: true, placedAt: true, fulfillmentMethod: true } }),
     prisma.productVariant.findMany({ where: { active: true, product: { status: { not: "ARCHIVED" } } }, include: { product: { select: { id: true, name: true } } } }),
     prisma.material.findMany({ where: { active: true } }),
-    prisma.activityLog.findMany({ orderBy: { createdAt: "desc" }, take: 6 }),
+    prisma.activityLog.findMany({ where: { type: { not: DEMO_ORDER_EVENT } }, orderBy: { createdAt: "desc" }, take: 6 }),
     getForecasts(now),
   ]);
 

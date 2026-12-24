@@ -18,11 +18,14 @@ import { budgetInputSchema, customBlendSchema, promoCodeSchema, quantitySchema }
 import { parseDollarsToCents } from "@/lib/domain/money";
 import { fail, invalid, ok, safeError, type ActionResult } from "./result";
 
+const signInMessage = "Please sign in to continue.";
+
 function refresh() {
   revalidatePath("/", "layout");
 }
 
 export async function addToCartAction(variantId: string, quantityInput: number): Promise<ActionResult<CartView>> {
+  if (!(await getCurrentUser())) return fail(signInMessage);
   const quantity = quantitySchema.safeParse(quantityInput);
   if (!quantity.success) return invalid(quantity.error, quantity.error.issues[0].message);
   try {
@@ -54,6 +57,7 @@ async function ownedItem(itemId: string) {
 }
 
 export async function updateCartItemAction(itemId: string, quantityInput: number): Promise<ActionResult<CartView>> {
+  if (!(await getCurrentUser())) return fail(signInMessage);
   const quantity = quantitySchema.safeParse(quantityInput);
   if (!quantity.success) return invalid(quantity.error, quantity.error.issues[0].message);
   const item = await ownedItem(itemId);
@@ -70,6 +74,7 @@ export async function updateCartItemAction(itemId: string, quantityInput: number
 }
 
 export async function removeCartItemAction(itemId: string): Promise<ActionResult<CartView>> {
+  if (!(await getCurrentUser())) return fail(signInMessage);
   const item = await ownedItem(itemId);
   if (!item) return fail("That item is no longer in your cart.");
   await prisma.cartItem.delete({ where: { id: item.id } });
@@ -78,6 +83,7 @@ export async function removeCartItemAction(itemId: string): Promise<ActionResult
 }
 
 export async function setBudgetAction(input: string | null): Promise<ActionResult<CartView>> {
+  if (!(await getCurrentUser())) return fail(signInMessage);
   const cartId = await ensureCartId();
   if (input === null || input.trim() === "") {
     await prisma.cart.update({ where: { id: cartId }, data: { budgetCents: null } });
@@ -95,6 +101,7 @@ export async function setBudgetAction(input: string | null): Promise<ActionResul
 }
 
 export async function setCartFulfillmentAction(method: string): Promise<ActionResult<CartView>> {
+  if (!(await getCurrentUser())) return fail(signInMessage);
   if (method !== "PICKUP" && method !== "DELIVERY") return fail("Choose pickup or delivery.");
   const cartId = await ensureCartId();
   await prisma.cart.update({ where: { id: cartId }, data: { fulfillment: method } });
@@ -103,6 +110,7 @@ export async function setCartFulfillmentAction(method: string): Promise<ActionRe
 }
 
 export async function applyPromoAction(codeInput: string): Promise<ActionResult<CartView>> {
+  if (!(await getCurrentUser())) return fail(signInMessage);
   const code = promoCodeSchema.safeParse(codeInput);
   if (!code.success) return fail(code.error.issues[0].message);
   const view = await getCartView();
@@ -118,6 +126,7 @@ export async function applyPromoAction(codeInput: string): Promise<ActionResult<
 }
 
 export async function removePromoAction(): Promise<ActionResult<CartView>> {
+  if (!(await getCurrentUser())) return fail(signInMessage);
   const cart = await getCartRecord();
   if (cart) await prisma.cart.update({ where: { id: cart.id }, data: { promoCode: null } });
   refresh();
@@ -129,6 +138,8 @@ export async function removePromoAction(): Promise<ActionResult<CartView>> {
  * The blend is validated again here against live ingredient availability and stock.
  */
 export async function saveCustomBlendAction(input: { name: string; components: { ingredientId: string; pct: number }[]; quantity: number; cartItemId?: string | null }): Promise<ActionResult<{ cartItemId: string }>> {
+  const user = await getCurrentUser();
+  if (!user) return fail(signInMessage);
   const parsed = customBlendSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error, parsed.error.issues[0].message);
   try {
@@ -154,7 +165,6 @@ export async function saveCustomBlendAction(input: { name: string; components: {
       }),
       profile,
     );
-    const user = await getCurrentUser();
     const cartId = await ensureCartId();
 
     let replacing: { id: string; customRecipeId: string | null } | null = null;
@@ -165,7 +175,7 @@ export async function saveCustomBlendAction(input: { name: string; components: {
       const fp = await tx.fragranceProfile.create({ data: profile });
       const recipe = await tx.customRecipe.create({
         data: {
-          name: parsed.data.name, description, userId: user?.id ?? null, profileId: fp.id,
+          name: parsed.data.name, description, userId: user.id, profileId: fp.id,
           components: { create: sorted.map((c, i) => ({ ingredientId: c.ingredientId, pct: c.pct, sortOrder: i })) },
         },
       });

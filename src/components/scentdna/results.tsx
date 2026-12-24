@@ -25,10 +25,9 @@ import { StrandPoster } from "./strand-poster";
 interface ResultsProps {
   products: StorefrontProduct[];
   savedProfile: ScentProfile | null;
-  signedIn: boolean;
 }
 
-export function ScentDnaResults({ products, savedProfile, signedIn }: ResultsProps) {
+export function ScentDnaResults({ products, savedProfile }: ResultsProps) {
   const hydrated = useHydrated();
   const localProfile = useScentStore((s) => s.profile);
   const answers = useScentStore((s) => s.answers);
@@ -46,7 +45,7 @@ export function ScentDnaResults({ products, savedProfile, signedIn }: ResultsPro
 
   return (
     <>
-      <Reveal profile={profile} answers={hydrated && localProfile ? answers : {}} savedProfile={savedProfile} signedIn={signedIn} />
+      <Reveal profile={profile} answers={hydrated && localProfile ? answers : {}} savedProfile={savedProfile} />
       <section id="matches" aria-labelledby="matches-heading" className="mx-auto max-w-[1400px] scroll-mt-24 px-5 py-16 md:px-10 md:py-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -69,8 +68,8 @@ export function ScentDnaResults({ products, savedProfile, signedIn }: ResultsPro
   );
 }
 
-/** Two screens over the finished strand: who you are, then what it is made of and the sign-up. */
-function Reveal({ profile, answers, savedProfile, signedIn }: { profile: ScentProfile; answers: ScentAnswers; savedProfile: ScentProfile | null; signedIn: boolean }) {
+/** Two screens over the finished strand: who you are, then what it is made of and how to save it. */
+function Reveal({ profile, answers, savedProfile }: { profile: ScentProfile; answers: ScentAnswers; savedProfile: ScentProfile | null }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [close, setClose] = useState(false);
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
@@ -118,15 +117,16 @@ function Reveal({ profile, answers, savedProfile, signedIn }: { profile: ScentPr
           <div className="mt-10">
             <h2 className="font-display text-3xl leading-none text-ink">Keep your ScentDNA</h2>
             <div className="mt-5">
-              {signedIn ? (
-                <SaveToAccount profile={profile} answers={answers} complete={complete} savedProfile={savedProfile} />
-              ) : complete ? (
-                <LeadForm answers={answers} />
-              ) : null}
+              <SaveToAccount profile={profile} answers={answers} complete={complete} savedProfile={savedProfile} />
             </div>
+            {complete && (
+              <details className="mt-5 max-w-md">
+                <summary className="cursor-pointer text-sm font-medium text-ink">Share my quiz result with Sweet U</summary>
+                <div className="mt-4"><LeadForm answers={answers} /></div>
+              </details>
+            )}
           </div>
           <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-            {!signedIn && <Link href="/login?next=/scentdna/results" className="font-semibold text-ink underline-offset-4 hover:underline">Sign in to save it to an account</Link>}
             <Link href="/scentdna" onClick={() => useScentStore.getState().reset()} className="inline-flex items-center gap-1.5 text-ink-muted hover:text-ink">
               <RotateCcw className="size-3.5" aria-hidden /> Retake the quiz
             </Link>

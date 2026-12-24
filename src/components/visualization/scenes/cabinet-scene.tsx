@@ -138,7 +138,7 @@ function Floor({ floor, active, candleIndex, travelling, onSelectCandle }: Floor
             <group key={candle.id} rotation-y={index * SPOT_ANGLE}>
               <group position-z={SPOT_RADIUS}>
                 <ContactShadow radius={2.3} position-y={0.05} />
-                <TableCandle waxTint={candle.waxTint} lit={active && index === candleIndex} onSelect={() => onSelectCandle(index)} />
+                <TableCandle waxTint={candle.waxTint} productName={candle.productName} lit={active && index === candleIndex} onSelect={() => onSelectCandle(index)} />
               </group>
             </group>
           ) : null,
@@ -153,7 +153,7 @@ function FamilyProps({ family }: { family: Family }) {
   return <primitive object={root} />;
 }
 
-function TableCandle({ waxTint, lit, onSelect }: { waxTint: string; lit: boolean; onSelect: () => void }) {
+function TableCandle({ waxTint, productName, lit, onSelect }: { waxTint: string; productName: string; lit: boolean; onSelect: () => void }) {
   const rig = useRef<CandleRig>(null);
   const open = useRef(lit ? 1 : 0);
   const damp = useDamp();
@@ -163,7 +163,7 @@ function TableCandle({ waxTint, lit, onSelect }: { waxTint: string; lit: boolean
   });
   return (
     <group position-y={CANDLE_CENTRE} scale={CANDLE_SCALE}>
-      <CandleModel rigRef={rig} waxTint={waxTint} lit={lit} />
+      <CandleModel rigRef={rig} waxTint={waxTint} productName={productName} lit={lit} />
       {/* A plain cylinder catches clicks, so the detailed model never needs hit-testing. */}
       <mesh onClick={(event) => !isForPage(event) && onSelect()} visible={false}>
         <cylinderGeometry args={[0.8, 0.8, CANDLE_HEIGHT, 12]} />

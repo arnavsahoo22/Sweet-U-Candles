@@ -11,10 +11,7 @@ import { useStageStore } from "../../stage/stage-store";
 import { useDamp } from "../../three/use-damp";
 import { useModel } from "../../three/use-model";
 import type { LabSceneProps } from "../../types";
-import { createBubbles } from "./bubbles";
-import { CONTACT, POUR_SECONDS, RETURNING, pourPoseAt, pourSpeed } from "./pour-timeline";
-import { createSparks } from "./sparks";
-import { createSteam } from "./steam";
+import { CONTACT, POUR_SECONDS, pourPoseAt } from "./pour-timeline";
 import { createStream } from "./stream";
 
 // Measurements of the station model (docs/redesign/asset-contract.md, "Live 3D models").
@@ -22,7 +19,7 @@ const VESSEL = { x: 0, z: 1.6, wax: 2.95 };
 const VIEW_SLOPE = 2 * Math.tan(MathUtils.degToRad(CAMERA_FOV / 2));
 
 /** World units kept in view from left to right, so the whole table shows with room for the order beside the shelf. */
-const WIDE_VIEW = { width: 32.5, minDistance: 27 };
+const WIDE_VIEW = { width: 34, minDistance: 28 };
 /** Phones: `drop` places the vessel lower in the window, so a pouring bottle clears the title. */
 const CLOSE_VIEW = { width: 9.6, minDistance: 33, drop: 0.12 };
 
@@ -49,9 +46,10 @@ const OPENS_LEFT_FROM = 5.3;
 
 const LIP = { x: 0.35, y: 6.2, z: 1.6 };
 const TILT = MathUtils.degToRad(116);
-const ARC = 1.6;
-const HOVER_LIFT = 0.22;
+const ARC = 0.78;
+const HOVER_LIFT = 0.1;
 const CORK_MATERIALS = new Set(["cab_cut_wood", "cab_gold"]);
+const WAX_TONE = new Color("#f4e4cf");
 
 interface Bottle {
   key: string;
@@ -108,7 +106,7 @@ function arrangeStation(root: Object3D): Bottle[] {
 }
 
 /** Scent Lab: the bottles on the shelf are the ingredients, and picking one pours it into the vessel. */
-export function LabScene({ waxColor, pours, activeKey, hasBlend, labels, pose }: LabSceneProps & { pose: CameraPose }) {
+export function LabScene({ waxColor, pours, activeKey, labels, pose }: LabSceneProps & { pose: CameraPose }) {
   const { root, materials } = useModel(LAB_MODEL_PATH);
   const bottles = useMemo(() => arrangeStation(root), [root]);
   const { width, height } = useThree((state) => state.size);
@@ -116,44 +114,35 @@ export function LabScene({ waxColor, pours, activeKey, hasBlend, labels, pose }:
   const reduced = useReducedMotion();
   const damp = useDamp();
 
-  const effects = useMemo(() => {
-    const surface = new Vector3(VESSEL.x, VESSEL.wax, VESSEL.z);
-    return { surface, stream: createStream(), sparks: createSparks(), bubbles: createBubbles(surface), steam: createSteam(4.4, 6.5) };
-  }, []);
-  useEffect(
-    () => () => {
-      effects.stream.dispose();
-      effects.sparks.dispose();
-      effects.bubbles.dispose();
-      effects.steam.dispose();
-    },
-    [effects],
-  );
-
-  const pouring = useRef<{ next: number; active: Pour[] }>({ next: 0, active: [] });
-  const wax = useRef({ goal: new Color(waxColor), heat: 0 });
+  const surface = useMemo(() => new Vector3(VESSEL.x, VESSEL.wax, VESSEL.z), []);
+  const stream = useMemo(createStream, []);
+  useEffect(() => () => stream.dispose(), [stream]);
+  const pouring = useRef<{ next: number; active: Pour | null }>({ next: 0, active: null });
+  const wax = useRef(new Color(waxColor));
   const lip = useMemo(() => new Vector3(), []);
 
-  useFrame(({ clock, camera, pointer }, rawDelta) => {
+  useFrame(({ camera }, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
-    const time = clock.elapsedTime;
 
-    // ---- Pours. The next bottle sets off as soon as the one before it turns for home.
+    // One bottle finishes its return before the next leaves its shelf.
     const queue = pouring.current;
-    if (reduced || queue.next > pours.length) queue.next = pours.length;
-    const latest = queue.active.at(-1);
-    if (queue.next < pours.length && (!latest || latest.seconds >= RETURNING)) {
+    if (reduced || queue.next > pours.length) {
+      queue.next = pours.length;
+      queue.active = null;
+    }
+    if (queue.next < pours.length && !queue.active) {
       const bottle = bottles.find(({ key }) => key === pours[queue.next]);
       queue.next += 1;
-      if (bottle && !queue.active.some((pour) => pour.bottle === bottle)) {
-        queue.active.push({ bottle, seconds: 0, landed: false });
-        effects.stream.setColor((materials.get(`liquid_${bottle.key}`) ?? materials.get("cab_wax_liquid"))!.color);
+      if (bottle) {
+        queue.active = { bottle, seconds: 0, landed: false };
+        const color = materials.get(`liquid_${bottle.key}`)?.color.clone() ?? new Color("#e5c79f");
+        stream.setColor(color.lerp(new Color("#e5c79f"), 0.34));
       }
     }
-    const speed = pourSpeed(pours.length - queue.next);
-    effects.stream.object.visible = false;
-    for (const pour of queue.active) {
-      pour.seconds += delta * speed;
+    stream.object.visible = false;
+    const pour = queue.active;
+    if (pour) {
+      pour.seconds += delta;
       const { bottle } = pour;
       const { lift, travel, tilt, head, tail } = pourPoseAt(pour.seconds);
       // It pours from the side it lives on, tipping towards the middle.
@@ -169,53 +158,36 @@ export function LabScene({ waxColor, pours, activeKey, hasBlend, labels, pose }:
       bottle.corks.forEach((cork) => (cork.visible = travel < 0.15));
       if (head > tail) {
         lip.set(-side * Math.sin(angle) * bottle.neck, Math.cos(angle) * bottle.neck, 0).add(bottle.node.position);
-        effects.stream.update(lip, effects.surface, head, tail);
+        stream.update(lip, surface, head, tail);
       }
-      if (!pour.landed && pour.seconds >= CONTACT) {
-        pour.landed = true;
-        wax.current.heat = 1;
-        effects.sparks.burst(effects.surface);
-        effects.bubbles.burst();
-      }
+      if (pour.seconds >= CONTACT) pour.landed = true;
+      if (pour.seconds >= POUR_SECONDS) queue.active = null;
     }
-    queue.active = queue.active.filter((pour) => pour.seconds < POUR_SECONDS);
 
     // ---- The rest of the shelf: the bottle being pointed at rises a little
     for (const other of bottles) {
-      if (queue.active.some((pour) => pour.bottle === other)) continue;
+      if (queue.active?.bottle === other) continue;
       other.node.rotation.z = 0;
       other.corks.forEach((cork) => (cork.visible = true));
       other.node.position.x = other.home.x;
       other.node.position.z = other.home.z;
-      other.node.position.y = damp(other.node.position.y, other.home.y + (other.key === activeKey ? HOVER_LIFT : 0), 10, delta);
+      other.node.position.y = damp(other.node.position.y, other.home.y + (!reduced && !queue.active && other.key === activeKey ? HOVER_LIFT : 0), 6, delta);
     }
 
     // ---- The vessel. A new oil only colours the wax once it lands.
-    const landing = queue.active.some((pour) => !pour.landed);
-    if (!landing) wax.current.goal.set(waxColor);
+    if (!queue.active || queue.active.landed) wax.current.set(waxColor).lerp(WAX_TONE, 0.38);
     const liquid = materials.get("cab_wax_liquid");
     if (liquid) {
-      liquid.color.r = damp(liquid.color.r, wax.current.goal.r, 4.2, delta);
-      liquid.color.g = damp(liquid.color.g, wax.current.goal.g, 4.2, delta);
-      liquid.color.b = damp(liquid.color.b, wax.current.goal.b, 4.2, delta);
-    }
-    wax.current.heat = MathUtils.damp(wax.current.heat, 0, 0.55, delta);
-    effects.sparks.update(delta);
-    effects.bubbles.update(delta, hasBlend && !reduced);
-    effects.steam.update(time, reduced ? 0.25 : (hasBlend ? 0.5 : 0.28) + wax.current.heat * 0.5);
-    const stirrer = root.getObjectByName("STIRRER");
-    if (stirrer) stirrer.position.set(VESSEL.x + Math.cos(time * 0.9) * 0.5, stirrer.position.y, VESSEL.z + Math.sin(time * 0.9) * 0.5);
-    const flames = root.getObjectByName("BURNER_FLAMES");
-    if (flames) {
-      flames.userData.size ??= flames.scale.y;
-      flames.scale.y = flames.userData.size * (1 + Math.sin(time * 17) * 0.08 + Math.sin(time * 29) * 0.06);
+      liquid.color.r = damp(liquid.color.r, wax.current.r, 3.6, delta);
+      liquid.color.g = damp(liquid.color.g, wax.current.g, 3.6, delta);
+      liquid.color.b = damp(liquid.color.b, wax.current.b, 3.6, delta);
     }
 
     // ---- Camera
     const view = wide ? WIDE_VIEW : CLOSE_VIEW;
     const distance = Math.max(view.minDistance, (view.width * height) / (VIEW_SLOPE * width));
     if (wide) {
-      pose.position.set(damp(pose.position.x, pointer.x * 0.8, 3, delta), 9.4, distance);
+      pose.position.set(0, 9.4, distance);
       pose.target.set(0, 3.2, 0);
     } else {
       // The vessel belongs to the top of the page on phones, so it scrolls away with it.
@@ -232,12 +204,7 @@ export function LabScene({ waxColor, pours, activeKey, hasBlend, labels, pose }:
   return (
     <>
       <primitive object={root} />
-      <primitive object={effects.stream.object} />
-      <primitive object={effects.sparks.object} />
-      <primitive object={effects.bubbles.object} />
-      <group position={[VESSEL.x, 7.4, VESSEL.z]}>
-        <primitive object={effects.steam.object} />
-      </group>
+      <primitive object={stream.object} />
     </>
   );
 }

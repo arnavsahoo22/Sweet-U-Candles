@@ -76,7 +76,7 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
             <ul className="mt-4 flex flex-col">
               {NAV_ITEMS.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className={cn("flex items-center gap-3 border-b border-line py-4 font-display text-4xl", isActive(pathname, item.href) ? "text-rose" : "text-ink")}>
+                  <Link href={item.href} onClick={() => setOpen(false)} className={cn("flex items-center gap-3 border-b border-line py-4 font-display text-4xl", isActive(pathname, item.href) ? "text-rose" : "text-ink")}>
                     <item.icon className="size-5 stroke-[1.4] text-petal" aria-hidden />
                     {item.label}
                   </Link>
@@ -84,8 +84,8 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
               ))}
             </ul>
             <div className="mt-auto flex flex-col gap-2 text-sm">
-              <Link href={signedIn ? "/account" : "/login"} className="py-2 font-medium">{signedIn ? "My account" : "Sign in or create an account"}</Link>
-              <Link href="/cart" className="py-2 font-medium">Cart</Link>
+              <Link href={signedIn ? "/account" : "/login"} onClick={() => setOpen(false)} className="py-2 font-medium">{signedIn ? "My account" : "Sign in or create an account"}</Link>
+              <Link href="/cart" onClick={() => setOpen(false)} className="py-2 font-medium">Cart</Link>
             </div>
           </div>
         </div>

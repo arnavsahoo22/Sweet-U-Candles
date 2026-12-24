@@ -8,6 +8,9 @@ import { OrderOverview } from "@/components/store/order-view";
 import { ButtonLink } from "@/components/ui/button";
 import { PrintButton } from "@/components/store/print-button";
 import { formatCents } from "@/lib/domain/money";
+import { localDemoEnabled } from "@/lib/demo/config";
+import { getDemoStatus } from "@/lib/server/demo";
+import { DemoOrderNotification } from "@/components/demo/order-notification";
 
 export const metadata: Metadata = { title: "Your order", robots: { index: false } };
 
@@ -16,11 +19,13 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const { t, placed } = await searchParams;
   const [order, user, settings] = await Promise.all([getOrderForViewer(number, t), getCurrentUser(), getSettings()]);
   if (!order) notFound();
+  const demo = placed && localDemoEnabled() && user?.id === order.userId ? await getDemoStatus() : null;
   const receiptHref = `/api/orders/${order.number}/receipt${t ? `?t=${encodeURIComponent(t)}` : ""}`;
   const trackHref = user && order.userId === user.id ? `/account/orders/${order.id}` : `/order/${order.number}?t=${order.accessToken}`;
 
   return (
     <div className="mx-auto max-w-[1180px] px-5 pb-24 pt-12 md:px-8">
+      {demo?.active && demo.role === "customer" && <DemoOrderNotification order={order} fullScreen />}
       {placed ? (
         <header className="rise-in flex flex-col gap-5 border-b border-line pb-10 md:flex-row md:items-end md:justify-between">
           <div>

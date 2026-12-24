@@ -32,11 +32,16 @@ which `scripts/e2e-server.mjs` migrates and reseeds before each run. The demo da
 touched. Tests run one at a time because several of them change shared data (stock, orders,
 campaigns).
 
+The presentation flow runs via `npm run test:demo` on loopback port 3310. Its server uses
+`.presentation-test/`, so the test can reset data without touching either the regular
+development database or the presentation instance. Set `PLAYWRIGHT_CHANNEL=chrome` to use
+an installed Google Chrome instead of Playwright's bundled Chromium.
+
 | # | Flow | File |
 | --- | --- | --- |
 | 1 | Register, sign out, wrong password refused, sign in | `01-storefront` |
 | 2 | Search, family filter, result counts | `01-storefront` |
-| 3 | Guest checkout with simulated payment; receipt PDF | `01-storefront` |
+| 3 | Signed-in checkout with simulated payment; receipt PDF | `01-storefront` |
 | 4 | ScentDNA questionnaire (keyboard path) → profile and six matches | `01-storefront` |
 | 4b | Leaving a name and email with the result is confirmed; the marketing box starts empty | `01-storefront` |
 | 5 | "Create my scent" imports the profile into the Scent Lab | `01-storefront` |
@@ -54,6 +59,7 @@ campaigns).
 | 17 | Report export: CSV (header, rows, attachment) and PDF | `03-admin` |
 | 17b | The email list shows quiz sign-ups and keeps out people who did not agree to marketing | `03-admin` |
 | 18 | Guests and customers are kept out of admin pages and the admin API | `04-access` |
+| 19 | The production build ignores the Demo Mode activation keys | `04-access` |
 
 ### Running them
 

@@ -21,7 +21,7 @@ graphics context and one copy of each model.
 | Product | One candle to turn, zoom and light | `scenes/product-scene.tsx` |
 | Scent Lab | A shelf of oils that pour into a vessel when picked | `scenes/lab/` |
 | ScentDNA | A strand that grows with every answer | `scenes/scentdna-scene.tsx` |
-| Admin, cost breakdown | An exploded candle with a cost on every part | `exploded-candle.tsx` (SVG, no 3D) |
+| Admin, cost breakdown | An exploded candle tied to live material costs | `three/cost-model.tsx` reuses the candle rig in Demo Mode. `exploded-candle.tsx` is the standard view and WebGL fallback. |
 
 Paths below are inside `src/components/visualization/` unless they start with `public/` or `scripts/`.
 

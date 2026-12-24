@@ -2,17 +2,16 @@
 
 import { ramp, smoothstep } from "@/lib/motion/ease";
 
-const LIFTED = 0.15;
-const OVER_VESSEL = 0.75;
-const TILTED = 0.95;
-const STREAM_STARTS = 1;
-/** The stream touches the wax. Colour, sparks and foam all wait for this. */
-export const CONTACT = 1.18;
-const STREAM_STOPS = 1.6;
-/** The stream has drained and the bottle heads home, so the next one may set off. */
-export const RETURNING = 1.78;
-const UPRIGHT = 2;
-export const POUR_SECONDS = 2.5;
+const LIFTED = 0.23;
+const OVER_VESSEL = 0.88;
+const TILTED = 1.08;
+const STREAM_STARTS = 1.12;
+/** The wax begins to take on the oil's colour when the stream reaches it. */
+export const CONTACT = 1.34;
+const STREAM_STOPS = 1.78;
+const RETURNING = 2;
+const UPRIGHT = 2.19;
+export const POUR_SECONDS = 2.8;
 
 export interface PourPose {
   /** 0 on the shelf, 1 just clear of it. */
@@ -34,9 +33,4 @@ export function pourPoseAt(seconds: number): PourPose {
     head: ramp(STREAM_STARTS, CONTACT, seconds) ** 1.6,
     tail: ramp(STREAM_STOPS, RETURNING, seconds) ** 1.6,
   };
-}
-
-/** Clicking ahead never blocks: the more bottles are waiting, the quicker each one pours. */
-export function pourSpeed(waiting: number): number {
-  return 1 + waiting * 0.9;
 }

@@ -19,7 +19,7 @@ const DRAG_PIXELS_PER_RADIAN = 120;
 export function ProductViewer({ productName, presetKey }: { productName: string; presetKey: string }) {
   const [view, setView] = useState(INITIAL_VIEW);
   const drag = useRef<{ x: number; rotation: number } | null>(null);
-  useStageScene(useMemo((): StageScene => ({ kind: "product", waxTint: getPreset(presetKey).wax, view }), [presetKey, view]));
+  useStageScene(useMemo((): StageScene => ({ kind: "product", productName, waxTint: getPreset(presetKey).wax, view }), [presetKey, productName, view]));
   const update = (patch: Partial<ProductViewerState>) => setView((current) => ({ ...current, ...patch }));
   const zoomBy = (amount: number) => update({ zoom: Math.min(ZOOM.max, Math.max(ZOOM.min, view.zoom + amount)) });
 
